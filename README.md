@@ -6,6 +6,7 @@ Look up a Canadian frequency band and compare published transmitter records by p
 
 <!-- coolcode:guide -->
 Enter 3550 MHz to open the 3500–3650 MHz band. Compare BC and Nova Scotia in the regional table and follow the link to Spectrum Atlas to inspect individual sites.
+ The ISED extracts contain club assignments and dated special events. Only club and event fields are included here. ISED’s available-call-sign service is the authority for checking a proposed call.
 <!-- /coolcode:guide -->
 
 ## Allocation and licence records
@@ -35,3 +36,9 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Canadian amateur radio clubs and special-event call signs
+
+Look up sponsored club call signs by city or province and special-event call signs by event or date. [Open the collection](https://coolcode.ca/spectrum-explorer/amateur-call-signs/).
+
+Edit the source URLs and example in `feature.json`. Run `python3 scripts/refresh_feature.py` to rebuild the saved collection, then run the normal project tests and build. Source dates and field definitions appear beside the results.

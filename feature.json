@@ -1,0 +1,33 @@
+{
+  "repo": "spectrum-explorer",
+  "parent": "Spectrum Explorer",
+  "route": "amateur-call-signs",
+  "title": "Canadian amateur radio clubs and special-event call signs",
+  "description": "Look up sponsored club call signs by city or province and special-event call signs by event or date.",
+  "note": "The ISED extracts contain club assignments and dated special events. Only club and event fields are included here. ISED’s available-call-sign service is the authority for checking a proposed call.",
+  "columns": [
+    "Call sign",
+    "Record type",
+    "Club or event",
+    "Club city",
+    "Club province",
+    "Event starts",
+    "Event ends"
+  ],
+  "facet": 1,
+  "example": "Vancouver",
+  "sources": [
+    [
+      "ISED data downloads",
+      "https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/downloads"
+    ],
+    [
+      "ISED · available call sign search",
+      "https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/amateurs-and-clubs"
+    ]
+  ],
+  "inputs": [
+    "https://apc-cap.ic.gc.ca/datafiles/amateur_delim.zip",
+    "https://apc-cap.ic.gc.ca/datafiles/special_callsign.zip"
+  ]
+}
