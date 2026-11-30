@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -61,6 +62,12 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
+        sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        for html_file in sorted(stage.rglob("index.html")):
+            match = re.search(r'<link rel="canonical" href="([^"]+)"', html_file.read_text())
+            if match:
+                ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = match[1]
+        ET.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

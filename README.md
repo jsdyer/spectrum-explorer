@@ -7,6 +7,7 @@ Look up a Canadian frequency band and compare published transmitter records by p
 <!-- coolcode:guide -->
 Enter 3550 MHz to open the 3500–3650 MHz band. Compare BC and Nova Scotia in the regional table and follow the link to Spectrum Atlas to inspect individual sites.
  The ISED extracts contain club assignments and dated special events. Only club and event fields are included here. ISED’s available-call-sign service is the authority for checking a proposed call.
+The amateur radio collection shows how many individual and sponsored club call signs are assigned in each province or territory. Each distinct sign counts once. The weekly collector publishes only aggregate numbers for individual assignments.
 <!-- /coolcode:guide -->
 
 ## Allocation and licence records
@@ -42,3 +43,5 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 Look up sponsored club call signs by city or province and special-event call signs by event or date. [Open the collection](https://coolcode.ca/spectrum-explorer/amateur-call-signs/).
 
 Edit the source URLs and example in `feature.json`. Run `python3 scripts/refresh_feature.py` to rebuild the saved collection, then run the normal project tests and build. Source dates and field definitions appear beside the results.
+
+The [provincial assignment totals](https://coolcode.ca/spectrum-explorer/amateur-call-signs/provincial-counts/) use the province on an individual or sponsored club assignment. The separate special-event list is excluded. Unknown province codes stay in the unassigned-geography row. Totals describe call signs in a snapshot, not individuals or dates of licensing. Configure labels with `provinceLabels` in `feature.json`; rebuild with `python3 scripts/refresh_feature.py` and `python3 scripts/build.py`. The temporary official archive is removed when collection ends.

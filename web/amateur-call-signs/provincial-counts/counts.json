@@ -1,0 +1,76 @@
+{
+  "checked": "2026-11-30",
+  "total": 92320,
+  "rows": [
+    {
+      "area": "Alberta",
+      "individual": 8900,
+      "club": 296
+    },
+    {
+      "area": "British Columbia",
+      "individual": 21949,
+      "club": 813
+    },
+    {
+      "area": "Manitoba",
+      "individual": 2405,
+      "club": 124
+    },
+    {
+      "area": "New Brunswick",
+      "individual": 1808,
+      "club": 186
+    },
+    {
+      "area": "Newfoundland and Labrador",
+      "individual": 1456,
+      "club": 99
+    },
+    {
+      "area": "Northwest Territories",
+      "individual": 99,
+      "club": 10
+    },
+    {
+      "area": "Nova Scotia",
+      "individual": 2815,
+      "club": 164
+    },
+    {
+      "area": "Nunavut",
+      "individual": 40,
+      "club": 3
+    },
+    {
+      "area": "Ontario",
+      "individual": 25488,
+      "club": 878
+    },
+    {
+      "area": "Prince Edward Island",
+      "individual": 385,
+      "club": 32
+    },
+    {
+      "area": "Quebec",
+      "individual": 20103,
+      "club": 501
+    },
+    {
+      "area": "Saskatchewan",
+      "individual": 1791,
+      "club": 88
+    },
+    {
+      "area": "Yukon",
+      "individual": 211,
+      "club": 36
+    },
+    {
+      "area": "Province or territory unavailable",
+      "individual": 1640,
+      "club": 0
+    }
+  ]
+}

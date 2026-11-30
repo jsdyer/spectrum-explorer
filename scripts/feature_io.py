@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
+from assignment_counts import check, render
 from urllib.request import Request,urlopen
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -20,16 +21,25 @@ def refresh(collect):
                 path=Path(work)/name
                 with path.open('wb') as dest:shutil.copyfileobj(response,dest)
             return path
-        rows,period=collect(get,cfg)
+        rows,period,totals=collect(get,cfg)
+        check(totals)
         if not rows or not period or any(len(r)!=len(cfg['columns']) for r in rows):raise ValueError('Incomplete feature records')
         data={'columns':cfg['columns'],'rows':rows,'facet':cfg['facet'],'link':cfg.get('link'),'default':cfg.get('default',''),'period':period,'checked':datetime.now(timezone.utc).date().isoformat()}
         folder.mkdir(parents=True,exist_ok=True)
         serialized = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n'
         records_file = folder / 'records.json'
         status_file = folder / 'status.json'
-        if records_file.is_file() and status_file.is_file() and records_file.read_text() == serialized:
+        counts_folder = folder / 'provincial-counts'
+        counts_folder.mkdir(exist_ok=True)
+        counts_path = counts_folder / 'counts.json'
+        counts = {'checked':data['checked'], 'total':sum(r['individual'] + r['club'] for r in totals), 'rows':totals}
+        compiled = render(counts, cfg['sources'][0][1])
+        text = json.dumps(counts, ensure_ascii=False, indent=2) + '\n'
+        if records_file.is_file() and status_file.is_file() and records_file.read_text() == serialized and counts_path.is_file() and counts_path.read_text() == text:
             build_feature(ROOT)
             return
+        counts_path.write_text(text)
+        (counts_folder / 'index.html').write_text(compiled)
         tmp = folder / 'records.tmp'
         tmp.write_text(serialized)
         tmp.replace(records_file)
@@ -51,3 +61,6 @@ def build_feature(root):
     values={'title':esc(cfg['title']),'description':esc(cfg['description']),'note':esc(cfg['note']),'canonical':canonical,'repo':cfg['repo'],'parent':esc(cfg['parent']),'period':esc(data['period']),'checked':esc(data['checked']),'count':f'{len(rows):,}','heading':heading,'rows':''.join('<tr>'+cells(row)+'</tr>' for row in selected[:12]),'label':esc(cfg['columns'][cfg['facet']]),'example':esc(cfg['example']),'sources':source_links}
     for k,v in values.items():html=html.replace('{{'+k+'}}',v)
     (folder/'index.html').write_text(html)
+    directory = folder / 'provincial-counts'
+    counts = json.loads((directory / 'counts.json').read_text())
+    (directory / 'index.html').write_text(render(counts, cfg['sources'][0][1]))
