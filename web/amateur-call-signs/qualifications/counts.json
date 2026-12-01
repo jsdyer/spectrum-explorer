@@ -1,0 +1,131 @@
+{
+  "checked": "2026-12-01",
+  "rows": [
+    {
+      "area": "Alberta",
+      "individual": 8901,
+      "a": 4094,
+      "b": 554,
+      "c": 1826,
+      "d": 2871,
+      "e": 4807
+    },
+    {
+      "area": "British Columbia",
+      "individual": 21952,
+      "a": 9014,
+      "b": 1606,
+      "c": 4280,
+      "d": 6301,
+      "e": 12938
+    },
+    {
+      "area": "Manitoba",
+      "individual": 2405,
+      "a": 1228,
+      "b": 195,
+      "c": 599,
+      "d": 760,
+      "e": 1177
+    },
+    {
+      "area": "New Brunswick",
+      "individual": 1808,
+      "a": 832,
+      "b": 240,
+      "c": 441,
+      "d": 638,
+      "e": 976
+    },
+    {
+      "area": "Newfoundland and Labrador",
+      "individual": 1456,
+      "a": 662,
+      "b": 206,
+      "c": 458,
+      "d": 547,
+      "e": 794
+    },
+    {
+      "area": "Northwest Territories",
+      "individual": 99,
+      "a": 47,
+      "b": 18,
+      "c": 20,
+      "d": 34,
+      "e": 52
+    },
+    {
+      "area": "Nova Scotia",
+      "individual": 2815,
+      "a": 1530,
+      "b": 372,
+      "c": 1043,
+      "d": 1246,
+      "e": 1285
+    },
+    {
+      "area": "Nunavut",
+      "individual": 40,
+      "a": 26,
+      "b": 4,
+      "c": 18,
+      "d": 21,
+      "e": 14
+    },
+    {
+      "area": "Ontario",
+      "individual": 25488,
+      "a": 12955,
+      "b": 2737,
+      "c": 8114,
+      "d": 10472,
+      "e": 12533
+    },
+    {
+      "area": "Prince Edward Island",
+      "individual": 385,
+      "a": 226,
+      "b": 55,
+      "c": 147,
+      "d": 188,
+      "e": 159
+    },
+    {
+      "area": "Quebec",
+      "individual": 20103,
+      "a": 9021,
+      "b": 1466,
+      "c": 4158,
+      "d": 6065,
+      "e": 11082
+    },
+    {
+      "area": "Saskatchewan",
+      "individual": 1791,
+      "a": 968,
+      "b": 158,
+      "c": 534,
+      "d": 716,
+      "e": 823
+    },
+    {
+      "area": "Yukon",
+      "individual": 211,
+      "a": 87,
+      "b": 19,
+      "c": 36,
+      "d": 82,
+      "e": 124
+    },
+    {
+      "area": "Province or territory unavailable",
+      "individual": 1640,
+      "a": 1098,
+      "b": 249,
+      "c": 806,
+      "d": 855,
+      "e": 542
+    }
+  ]
+}

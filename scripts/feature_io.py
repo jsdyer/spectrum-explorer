@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import tempfile
 from assignment_counts import check, render
+from qualifications import render as render_qualifications
 from urllib.request import Request,urlopen
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -21,7 +22,7 @@ def refresh(collect):
                 path=Path(work)/name
                 with path.open('wb') as dest:shutil.copyfileobj(response,dest)
             return path
-        rows,period,totals=collect(get,cfg)
+        rows,period,totals,qualification_rows=collect(get,cfg)
         check(totals)
         if not rows or not period or any(len(r)!=len(cfg['columns']) for r in rows):raise ValueError('Incomplete feature records')
         data={'columns':cfg['columns'],'rows':rows,'facet':cfg['facet'],'link':cfg.get('link'),'default':cfg.get('default',''),'period':period,'checked':datetime.now(timezone.utc).date().isoformat()}
@@ -35,9 +36,12 @@ def refresh(collect):
         counts = {'checked':data['checked'], 'total':sum(r['individual'] + r['club'] for r in totals), 'rows':totals}
         compiled = render(counts, cfg['sources'][0][1])
         text = json.dumps(counts, ensure_ascii=False, indent=2) + '\n'
-        if records_file.is_file() and status_file.is_file() and records_file.read_text() == serialized and counts_path.is_file() and counts_path.read_text() == text:
-            build_feature(ROOT)
-            return
+        qualification_folder = folder / 'qualifications'
+        qualification_folder.mkdir(exist_ok=True)
+        qualifications = {'checked':data['checked'], 'rows':qualification_rows}
+        qualification_page = render_qualifications(qualifications, cfg['sources'][0][1])
+        (qualification_folder / 'counts.json').write_text(json.dumps(qualifications, ensure_ascii=False, indent=2) + '\n')
+        (qualification_folder / 'index.html').write_text(qualification_page)
         counts_path.write_text(text)
         (counts_folder / 'index.html').write_text(compiled)
         tmp = folder / 'records.tmp'

@@ -27,8 +27,8 @@ class OfficialCollectionTests(unittest.TestCase):
         import sys,tempfile,zipfile
         sys.path.insert(0,str(ROOT/'scripts'))
         from refresh_feature import collect
-        headers="callsign;prov_cd;club_name;club_name_2;club_city;club_prov_cd"
-        rows=["EXAMPLE1;XX;;;;","EXAMPLE2;ON;Demo club;;City;BC","EXAMPLE2;ON;Demo club;;City;BC"]
+        headers="callsign;prov_cd;club_name;club_name_2;club_city;club_prov_cd;qual_a;qual_b;qual_c;qual_d;qual_e"
+        rows=["EXAMPLE1;XX;;;;;A;;;D;","EXAMPLE2;ON;Demo club;;City;BC;A;;;;","EXAMPLE2;ON;Demo club;;City;BC;A;;;;"]
         with tempfile.TemporaryDirectory() as name:
             root=Path(name)
             with zipfile.ZipFile(root/'clubs.zip','w') as z:
@@ -36,7 +36,8 @@ class OfficialCollectionTests(unittest.TestCase):
             with zipfile.ZipFile(root/'special.zip','w') as z:
                 z.writestr('special_callsign.txt','Special_call_sign;event_en;event_fr;beg_date;end_date\nEXAMPLE3;Annual event;;2025-02-01;2025-02-03')
             cfg={'provinceLabels':{'BC':'British Columbia','ON':'Ontario'},'inputs':['a','b']}
-            exposed,_,totals=collect(lambda name,url: root/name,cfg)
+            exposed,_,totals,qualifications=collect(lambda name,url: root/name,cfg)
+            self.assertEqual(sum(r['d'] for r in qualifications), 1)
             self.assertEqual({r[0] for r in exposed},{'EXAMPLE2','EXAMPLE3'})
             self.assertEqual(totals,[{'area':'British Columbia','individual':0,'club':1},
                                      {'area':'Ontario','individual':0,'club':0},

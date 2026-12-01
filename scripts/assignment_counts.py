@@ -35,6 +35,6 @@ def render(data, source):
 <h2>How the counts work</h2><p>Each assigned call sign contributes once. An operator can hold several call signs. Sponsored club assignments use the club province field. Individual assignments use the operator’s province field. The last row covers records without a recognized Canadian province or territory.</p>
 <p>This snapshot describes assignments on the check date. The register does not provide an original assignment date here. Special-event call signs come from a separate list and are excluded from these totals.</p>
 <p><a href="{escape(source)}">ISED amateur radio data downloads</a> · <a href="./counts.json">Download the aggregate counts</a></p>
-<p><a href="../">Search sponsored clubs and special-event call signs</a> · <a href="../../">Explore Canadian spectrum allocations</a></p></main>
+<p><a href="../">Search sponsored clubs and special-event call signs</a> · <a href="../qualifications/">Qualification flags by province</a> · <a href="../../">Explore Canadian spectrum allocations</a></p></main>
 <footer><a href="https://coolcode.ca/report/?tool=spectrum-explorer">Report an issue</a></footer>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></body></html>'''

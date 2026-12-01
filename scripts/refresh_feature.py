@@ -4,6 +4,8 @@ import csv
 import io
 import zipfile
 from feature_io import refresh
+from qualifications import FLAGS
+from hashlib import sha256
 
 
 def read_rows(archive, member, required):
@@ -14,7 +16,7 @@ def read_rows(archive, member, required):
         for row in reader:
             if None in row or any(row[field] is None for field in required):
                 raise ValueError("Incomplete ISED row")
-            yield row
+            yield {field: row[field] for field in required}
 
 
 def collect(get, config):
@@ -22,8 +24,10 @@ def collect(get, config):
     assignments = {}
     regions = config["provinceLabels"]
     counts = Counter()
+    quals = Counter()
     with zipfile.ZipFile(get("clubs.zip", config["inputs"][0])) as archive:
         fields = {"callsign", "prov_cd", "club_name", "club_name_2", "club_city", "club_prov_cd"}
+        fields.update("qual_" + k for k in FLAGS)
         for row in read_rows(archive, "amateur_delim.txt", fields):
             call = row["callsign"].strip().upper()
             if not call:
@@ -32,11 +36,17 @@ def collect(get, config):
             code = row["club_prov_cd" if club else "prov_cd"].strip().upper()
             category = "club" if club else "individual"
             bucket = code if code in regions else "unassigned"
-            if call in assignments:
-                if assignments[call] != (bucket, category):
+            flags = tuple(k for k in FLAGS if row["qual_" + k].strip())
+            if any(row["qual_" + k].strip() != k.upper() for k in flags):
+                raise ValueError("Unrecognized ISED qualification flag")
+            key = sha256(call.encode()).digest()
+            if key in assignments:
+                if assignments[key] != (bucket, category, flags):
                     raise ValueError("Conflicting call sign assignments")
                 continue
-            assignments[call] = (bucket, category)
+            assignments[key] = (bucket, category, flags)
+            if not club:
+                quals.update((bucket, flag) for flag in flags)
             counts[bucket, category] += 1
             if club:
                 public_rows.append([call, "Sponsored club", club, row["club_city"].strip(), code, "", ""])
@@ -49,7 +59,9 @@ def collect(get, config):
         raise ValueError("Empty ISED extract")
     totals = [{"area": label, "individual": counts[code, "individual"], "club": counts[code, "club"]}
               for code, label in [*regions.items(), ("unassigned", "Province or territory unavailable")]]
-    return sorted(public_rows,key=lambda r:(r[1],r[0])), "ISED club assignments and dated special-event listings", totals
+    qualification_rows = [dict(area=row["area"], individual=row["individual"], **{flag: quals[code, flag] for flag in FLAGS})
+                          for code, row in zip([*regions, "unassigned"], totals)]
+    return sorted(public_rows,key=lambda r:(r[1],r[0])), "ISED club assignments and dated special-event listings", totals, qualification_rows
 
 
 if __name__ == "__main__":
