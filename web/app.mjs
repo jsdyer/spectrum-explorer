@@ -53,6 +53,14 @@ async function start(){
  $('skips').textContent='The import counted '+num(s.assignment_count)+' transmitter rows. Exclusions by reason: '+Object.entries(s.skipped).map(([k,v])=>k+' ('+num(v)+')').join(', ')+'. Coordinate counts use distinct published pairs within each band and province or territory.';
  $('query').oninput=populate;$('find').onclick=findBand;$('freq').onkeydown=e=>{if(e.key==='Enter')findBand();};
  $('bands').onchange=()=>{i=Number($('bands').value);$('freq').value=data[i].low/1000;$('unit').value='MHz';draw();};$('scale').onchange=draw;
- $('lower').onclick=()=>choose(i-1);$('higher').onclick=()=>choose(i+1);findBand();
+ $('lower').onclick=()=>choose(i-1);$('higher').onclick=()=>choose(i+1);
+ const linkedMHz = new URLSearchParams(location.search).get('mhz');
+ if (linkedMHz !== null) {
+   const frequency = $('freq');
+   $('unit').value = 'MHz';
+   frequency.value = linkedMHz.trim();
+   if (locate(data, frequency.value, 'MHz') < 0) frequency.value = frequency.defaultValue;
+ }
+ findBand();
 }
 start().catch(fail);

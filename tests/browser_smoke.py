@@ -21,6 +21,20 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_frequency_links(page, root_url):
+    bands = json.loads((ROOT / "dist/data/bands.json").read_text())
+    for query, expected in [
+        ("mhz=52", 52), ("mhz=54", 54), ("mhz=0.0083", 0.0083), ("mhz=0", 0),
+        ("mhz=", 3550), ("mhz=0x34", 3550), ("mhz=NaN", 3550),
+        ("mhz=-1", 3550), ("mhz=300000", 3550),
+    ]:
+        band = next(row for row in bands if row["low"] <= expected * 1000 < row["high"])
+        page.goto(f"{root_url}?{query}")
+        expect(page.locator("#band")).to_have_text(band["label"])
+        expect(page.locator("#freq")).to_have_value(str(expected))
+        expect(page.locator("#unit")).to_have_value("MHz")
+
+
 def check_channel_compass(page, root_url):
     """Use the public navigation and compare the compass readouts with the saved edition."""
     data = json.loads((ROOT / "dist/tv-transmitters/stations.json").read_text())
@@ -102,6 +116,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_frequency_links(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector('#rows tr')
                 assert page.locator('#rows tr').count() == 13

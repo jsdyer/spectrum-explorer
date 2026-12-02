@@ -14,6 +14,8 @@ A frequency lookup returns the national allocation containing the entered freque
 
 The regional table ranks all ten provinces and three territories by published transmitter rows or distinct coordinate pairs. Follow [Spectrum Atlas](https://coolcode.ca/spectrumatlas/) to inspect the individual mapped records.
 
+To share a frequency, add `?mhz=` and its value in megahertz to the tool address. For example, [open 52 MHz](https://coolcode.ca/spectrum-explorer/?mhz=52) to see the 50–54 MHz amateur allocation. A missing, invalid or out-of-range frequency opens the usual 3,550 MHz lookup.
+
 The 2026 allocation table has 535 consecutive ranges. The November 3, 2026 terrestrial site extract contributes 2,108,492 rows with a usable TX centre frequency and recognized province or territory. At 3,550 MHz the table allocates 3,500–3,650 MHz to fixed and mobile services with a stated aeronautical exception. For the entire band, the initial edition counts 23,888 BC records at 1,221 distinct coordinate pairs and 3,734 Nova Scotia records at 384 pairs. The application shows the current edition for both sources.
 
 Rows are placed by TX centre, including each band’s lower bound and excluding its upper. One site may publish multiple rows for technology, sector or frequency. Coordinate pairs are counted once within each province and band using the published positions. Missing or implausible coordinates do not contribute to that count. The Canadian allocation table covers services beyond this specific terrestrial licence file. A zero is a count in this extract. Spectrum utilization, interference, radio coverage and actual operation require different measurements. Consult ISED’s footnotes and authorization conditions for the specific service.
