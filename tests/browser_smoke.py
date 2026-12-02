@@ -51,6 +51,15 @@ def main():
                 assert "assigned call signs" in page.locator(".intro").inner_text()
                 assert page.locator("tbody tr").count() >= 13
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.get_by_role('link',name='Find over-the-air TV stations near a receiving point').click()
+                page.locator('#station-rows').get_by_text('CBHT-DT',exact=True).wait_for()
+                page.get_by_role('button',name='Vancouver').click()
+                page.locator('#station-rows').get_by_text('CBUT-DT',exact=True).wait_for()
+                assert 'RF channel 35' in page.locator('main').inner_text()
+                page.locator('#lat').fill('0');page.locator('#lon').fill('0');page.get_by_role('button',name='Find stations').click()
+                assert '0 operating' in page.locator('#station-status').inner_text()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published data interaction and mobile layout")

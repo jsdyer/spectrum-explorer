@@ -1,0 +1,38 @@
+#receiver {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.7rem;
+}
+#receiver label {
+  display: grid;
+  gap: 0.2rem;
+}
+#receiver input,
+#receiver select {
+  width: 9rem;
+  max-width: 100%;
+  min-height: 2.5rem;
+}
+.tv-scroll {
+  overflow-x: auto;
+}
+.tv-scroll table {
+  min-width: 35rem;
+}
+.tv-scroll caption {
+  text-align: left;
+}
+@media (max-width: 450px) {
+  #receiver {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #receiver input,
+  #receiver select {
+    width: 100%;
+  }
+  #receiver button {
+    grid-column: 1/-1;
+  }
+}

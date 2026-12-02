@@ -5,10 +5,7 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Enter 3550 MHz to open the 3500–3650 MHz band. Compare BC and Nova Scotia in the regional table and follow the link to Spectrum Atlas to inspect individual sites.
- The ISED extracts contain club assignments and dated special events. Only club and event fields are included here. ISED’s available-call-sign service is the authority for checking a proposed call.
-The amateur radio collection shows how many individual and sponsored club call signs are assigned in each province or territory. Each distinct sign counts once. The weekly collector publishes only aggregate numbers for individual assignments.
-The qualification table counts individual call sign assignments. One person may hold multiple calls and the flags can overlap. Club records are excluded from the denominator.
+Set a receiving point in Halifax or Vancouver to compare operating TV callsigns, physical RF channels, distances and true bearings. The table also accepts your own coordinates and keeps them on your device. Use the allocation search and provincial licence counts for other spectrum questions.
 <!-- /coolcode:guide -->
 
 ## Allocation and licence records
@@ -46,3 +43,11 @@ Look up sponsored club call signs by city or province and special-event call sig
 Edit the source URLs and example in `feature.json`. Run `python3 scripts/refresh_feature.py` to rebuild the saved collection, then run the normal project tests and build. Source dates and field definitions appear beside the results.
 
 The [provincial assignment totals](https://coolcode.ca/spectrum-explorer/amateur-call-signs/provincial-counts/) use the province on an individual or sponsored club assignment. The separate special-event list is excluded. Unknown province codes stay in the unassigned-geography row. Totals describe call signs in a snapshot, not individuals or dates of licensing. Configure labels with `provinceLabels` in `feature.json`; rebuild with `python3 scripts/refresh_feature.py` and `python3 scripts/build.py`. The temporary official archive is removed when collection ends.
+
+## Canadian over-the-air television
+
+[Find operating transmitters](https://coolcode.ca/spectrum-explorer/tv-transmitters/) using any receiving coordinates, a radius between 1 and 500 km and a digital/analog filter. The service city is the ISED label. Results use transmitter coordinates, physical RF channel and initial great-circle bearing from true north. The browser never sends the receiving point or requests location permission. Terrain, signal strength, weather and virtual channel numbers are outside this dataset.
+
+`scripts/television.py` reads `tvstatio.dbf` from [ISED’s broadcasting ZIP and manual](https://ised-isde.canada.ca/site/spectrum-management-system/en/broadcasting-services/download-broadcasting-data-files). Include Canadian province or territory codes, OP (regular operation) and RF channels 2–69. `ERPATA` identifies analog (0) and digital (1). Convert DMS longitude west to signed decimal degrees. Auxiliary, proposed, allotted, non-TV and foreign records are excluded, and unlocated eligible rows are counted separately. The DBF archive member date and the successful retrieval time have different meanings.
+
+Refresh with `python3 scripts/television.py` or supply `--archive /path/to/baserad.zip` to reproduce a dated edition. The existing monthly Pages collection runs this step and retains tested records. Build offline with `python3 scripts/build.py`, run the documented test suite and publish through the existing Pages workflow. Edit `EXAMPLES` to change the starting points.

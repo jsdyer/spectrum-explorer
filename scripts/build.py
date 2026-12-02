@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
+from television import write_examples
 import json
 from pathlib import Path
 import re
@@ -62,6 +63,7 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
+        write_examples(stage)
         sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for html_file in sorted(stage.rglob("index.html")):
             match = re.search(r'<link rel="canonical" href="([^"]+)"', html_file.read_text())

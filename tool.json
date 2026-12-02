@@ -1,14 +1,18 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Look up a Canadian frequency band and compare published transmitter records by province and territory.",
+  "description": "Look up Canadian spectrum bands, compare provincial transmitter counts and find operating TV stations near a receiving point.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
     "spectrum",
     "radio",
     "ISED",
-    "allocation"
+    "allocation",
+    "TV",
+    "antenna",
+    "RF channel",
+    "true bearing"
   ],
   "icon": "radio-tower",
   "url": "/spectrum-explorer/",
@@ -17,7 +21,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ISED’s Canadian allocation table is paired with counts from the terrestrial spectrum licence site extract.",
+    "detail": "ISED supplies allocation bands, terrestrial licence-site totals and operating Canadian television assignments.",
     "cadence": "Monthly",
     "probes": [
       {
@@ -44,6 +48,19 @@
             "assignment_count"
           ],
           "unit": "transmitter rows"
+        }
+      },
+      {
+        "url": "https://coolcode.ca/spectrum-explorer/tv-transmitters/status.json",
+        "label": "Operating TV stations checked",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "TV station records"
         }
       }
     ]

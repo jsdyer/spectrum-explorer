@@ -29,6 +29,9 @@ jobs:
       - name: Retrieve and validate the current source edition
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python scripts/refresh.py
+      - name: Refresh operating Canadian television stations
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python scripts/television.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
