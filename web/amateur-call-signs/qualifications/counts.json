@@ -1,28 +1,28 @@
 {
-  "checked": "2026-12-01",
+  "checked": "2026-12-02",
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8901,
+      "individual": 8902,
       "a": 4094,
       "b": 554,
       "c": 1826,
       "d": 2871,
-      "e": 4807
+      "e": 4808
     },
     {
       "area": "British Columbia",
-      "individual": 21952,
+      "individual": 21951,
       "a": 9014,
       "b": 1606,
       "c": 4280,
       "d": 6301,
-      "e": 12938
+      "e": 12937
     },
     {
       "area": "Manitoba",
-      "individual": 2405,
-      "a": 1228,
+      "individual": 2406,
+      "a": 1229,
       "b": 195,
       "c": 599,
       "d": 760,
@@ -75,12 +75,12 @@
     },
     {
       "area": "Ontario",
-      "individual": 25488,
+      "individual": 25490,
       "a": 12955,
-      "b": 2737,
-      "c": 8114,
-      "d": 10472,
-      "e": 12533
+      "b": 2738,
+      "c": 8115,
+      "d": 10473,
+      "e": 12535
     },
     {
       "area": "Prince Edward Island",
