@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-CA"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Channel Compass · Canadian over-the-air TV antenna bearings</title>
+  <meta name="description" content="Turn an illustrated TV antenna dial to find Canadian digital broadcast towers by physical RF channel, distance and true bearing from Halifax, Vancouver or your coordinates.">
+  <link rel="canonical" href="https://coolcode.ca/spectrum-explorer/channel-compass/">
+  <link rel="stylesheet" href="./compass.css">
+  <script type="module" src="./compass.mjs"></script>
+</head><body>
+<main id="antenna">
+  <nav aria-label="Site"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="../">Spectrum Explorer</a></nav>
+  <header class="ac-heading">
+    <h1>Channel Compass</h1>
+    <p>Turn the dial to a digital TV station’s bearing from Halifax, Vancouver or your own receiving point.</p>
+  </header>
+  <div class="ac-instrument">
+    <div class="ac-scope">
+      <div class="ac-topline"><span><i></i> Direction finder</span><span>True north ↑</span></div>
+      <canvas class="ac-canvas" aria-label="Compass with station direction markers and a movable antenna needle. Use the heading slider to turn the needle." role="img"></canvas>
+      <div class="ac-key"><span><i class="ac-key-needle"></i> Antenna heading</span><span><i class="ac-key-station"></i> Transmitter</span></div>
+    </div>
+    <fieldset class="ac-controls" id="ac-controls" aria-label="Receiving point and antenna controls" disabled>
+      <fieldset class="ac-cities">
+        <legend>Receiving point</legend>
+        <button type="button" data-ac-city="Halifax" aria-pressed="true">Halifax</button>
+        <button type="button" data-ac-city="Vancouver" aria-pressed="false">Vancouver</button>
+      </fieldset>
+      <details id="ac-custom-settings">
+        <summary>Use your coordinates or change the radius</summary>
+        <form id="ac-custom">
+          <label>Latitude °N<input id="ac-lat" type="number" min="-90" max="90" step="any" required></label>
+          <label>Longitude °E<input id="ac-lon" type="number" min="-180" max="180" step="any" required></label>
+          <label>Radius (km)<input id="ac-radius" type="number" min="1" max="500" step="1" value="90" required></label>
+          <button type="submit">Find stations</button>
+        </form>
+        <p>Your coordinates stay in this tab. Enter western longitudes as negative numbers.</p>
+      </details>
+      <div class="ac-station">
+        <label for="ac-station">TV station</label>
+        <div class="ac-selector"><select id="ac-station"></select><span aria-hidden="true">⌄</span></div>
+      </div>
+      <p id="ac-status" role="status">Loading Canadian digital TV station records…</p>
+      <dl class="ac-readings" aria-live="polite">
+        <div><dt>RF channel</dt><dd id="ac-rf">—</dd></div>
+        <div><dt>Distance</dt><dd id="ac-km">—</dd></div>
+        <div><dt>True bearing</dt><dd id="ac-bearing">—</dd></div>
+      </dl>
+      <div class="ac-tuner">
+        <div class="ac-angle"><label for="ac-range">Antenna heading</label><output for="ac-range" id="ac-angle"></output></div>
+        <input id="ac-range" type="range" min="0" max="359" step="1" value="272" aria-describedby="ac-tip">
+        <div class="ac-range-labels" aria-hidden="true"><span>N</span><span>E</span><span>S</span><span>W</span><span>N</span></div>
+        <div class="ac-align"><span id="ac-offset"></span><button id="ac-align" type="button">Aim at station</button></div>
+        <p id="ac-tip">Drag the dial or use the heading slider.</p>
+      </div>
+    </fieldset>
+  </div>
+  <section class="ac-guide" aria-labelledby="ac-examples">
+    <h2 id="ac-examples">Read the dial in Halifax and Vancouver</h2>
+    <!-- compass examples -->
+    <p>The amber needle shows the heading you set. Each cyan diamond marks a station direction clockwise from geographic north. Stations with the same rounded bearing share a diamond. Distance is the straight-line great-circle distance from the receiving point to ISED’s listed transmitter coordinates.</p>
+  </section>
+  <details class="ac-sources"><summary>Station data and reception limits</summary>
+    <p>Channel Compass uses the operating Canadian digital TV assignments in ISED’s broadcasting file. RF is the physical channel used for transmission. Your television may display a different virtual channel. Terrain, buildings and your equipment affect reception. The dial shows the direction of the listed site.</p>
+    <p><a href="../tv-transmitters/">Browse digital and analog stations in a table</a> · <a href="../tv-transmitters/status.json">Current station source check</a> · <a href="https://ised-isde.canada.ca/site/spectrum-management-system/en/broadcasting-services/download-broadcasting-data-files">ISED broadcasting files and field manual</a></p>
+  </details>
+  <noscript><p>Enable JavaScript to turn the dial or change the receiving point. The worked examples above are available here.</p></noscript>
+  <footer><a href="/report/?tool=spectrum-explorer">Report an issue</a></footer>
+</main></body></html>

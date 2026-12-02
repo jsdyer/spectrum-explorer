@@ -2,18 +2,91 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import json
+import re
 import os
 import shutil
 import tempfile
+import sys
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from television import calculate
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_channel_compass(page, root_url):
+    """Use the public navigation and compare the compass readouts with the saved edition."""
+    data = json.loads((ROOT / "dist/tv-transmitters/stations.json").read_text())
+    compass_link = page.get_by_role("link", name=re.compile("Channel Compass", re.I))
+    expect(compass_link.first).to_be_visible()
+    page.goto(root_url)
+    compass_link.first.click()
+    page.set_viewport_size({"width": 360, "height": 800})
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Channel Compass")
+    canonical = "https://coolcode.ca/spectrum-explorer/channel-compass/"
+    expect(page.locator('link[rel="canonical"]')).to_have_attribute("href", canonical)
+    assert canonical in (ROOT / "dist/sitemap.xml").read_text()
+    station = page.locator("#ac-station")
+    for city, callsign in [("Halifax", "CBHT-DT"), ("Vancouver", "CBUT-DT")]:
+        page.get_by_role("button", name=city, exact=True).click()
+        coords = data["examples"][city]
+        digital = [(calculate(*coords, *r[-2:])[0], r) for r in data["stations"] if r[4] == "Digital"]
+        nearby = sorted((km, r) for km, r in digital if km <= 90)
+        row = next((r for _, r in nearby if r[0] == callsign), nearby[0][1])
+        callsign = row[0]
+        km, bearing = calculate(*coords, *row[-2:])
+        expect(station).to_have_value(callsign)
+        expect(page.locator("#ac-rf")).to_have_text(str(row[3]))
+        expect(page.locator("#ac-km")).to_have_text(f"{km:.1f} km")
+        expect(page.locator("#ac-bearing")).to_have_text(f"{round(bearing) % 360}°")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    slider = page.locator("#ac-range")
+    slider.focus()
+    slider.press("Home")
+    slider.press("ArrowRight")
+    expect(slider).to_have_value("1")
+    canvas = page.locator(".ac-canvas")
+    canvas.scroll_into_view_if_needed()
+    box = canvas.bounding_box()
+    cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(cx, cy - box["height"] / 4)
+    page.mouse.down()
+    page.mouse.move(cx + box["width"] / 4, cy)
+    page.mouse.up()
+    assert abs(int(slider.input_value()) - 90) <= 1
+    page.locator("#ac-align").click()
+    expect(slider).to_have_value(str(round(bearing) % 360))
+
+    page.locator("#ac-custom-settings summary").click()
+    form = page.locator("#ac-custom")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.locator("#ac-lat").fill("0")
+    page.locator("#ac-lon").fill("0")
+    page.locator("#ac-radius").fill("1")
+    form.locator('button[type="submit"]').click()
+    expect(page.locator("#ac-status")).to_contain_text("0 operating")
+    expect(page.locator("#ac-bearing")).to_have_text("—")
+    page.locator("#ac-lat").fill(str(row[-2]))
+    page.locator("#ac-lon").fill(str(row[-1]))
+    form.locator('button[type="submit"]').click()
+    station.select_option(callsign)
+    expect(page.locator("#ac-km")).to_have_text("0.0 km")
+    expect(page.locator("#ac-bearing")).to_have_text("—")
+    expect(page.locator("#ac-offset")).to_contain_text("At transmitter coordinates")
+    assert not requests, requests
+
+    page.route("**/tv-transmitters/stations.json", lambda route: route.abort())
+    page.reload()
+    expect(page.locator("#ac-status")).to_contain_text(re.compile("unavailable|could not|failed|unable", re.I))
 
 
 def main():
@@ -60,6 +133,7 @@ def main():
                 page.locator('#lat').fill('0');page.locator('#lon').fill('0');page.get_by_role('button',name='Find stations').click()
                 assert '0 operating' in page.locator('#station-status').inner_text()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                check_channel_compass(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published data interaction and mobile layout")

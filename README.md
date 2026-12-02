@@ -5,7 +5,7 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Set a receiving point in Halifax or Vancouver to compare operating TV callsigns, physical RF channels, distances and true bearings. The table also accepts your own coordinates and keeps them on your device. Use the allocation search and provincial licence counts for other spectrum questions.
+Turn Channel Compass toward an operating digital TV station from Halifax, Vancouver or your own coordinates. Compare the physical RF channel, distance and true bearing with your chosen antenna heading. The transmitter table also includes analog assignments. Your coordinates stay in the browser. Use the allocation search and provincial licence counts for other spectrum questions.
 <!-- /coolcode:guide -->
 
 ## Allocation and licence records
@@ -51,3 +51,5 @@ The [provincial assignment totals](https://coolcode.ca/spectrum-explorer/amateur
 `scripts/television.py` reads `tvstatio.dbf` from [ISED’s broadcasting ZIP and manual](https://ised-isde.canada.ca/site/spectrum-management-system/en/broadcasting-services/download-broadcasting-data-files). Include Canadian province or territory codes, OP (regular operation) and RF channels 2–69. `ERPATA` identifies analog (0) and digital (1). Convert DMS longitude west to signed decimal degrees. Auxiliary, proposed, allotted, non-TV and foreign records are excluded, and unlocated eligible rows are counted separately. The DBF archive member date and the successful retrieval time have different meanings.
 
 Refresh with `python3 scripts/television.py` or supply `--archive /path/to/baserad.zip` to reproduce a dated edition. The existing monthly Pages collection runs this step and retains tested records. Build offline with `python3 scripts/build.py`, run the documented test suite and publish through the existing Pages workflow. Edit `EXAMPLES` to change the starting points.
+
+[Channel Compass](https://coolcode.ca/spectrum-explorer/channel-compass/) reads the complete digital subset of the same locally saved station file and shares the table’s distance and true-bearing calculation. Halifax and Vancouver begin with a 90 km radius. A custom receiving point supports a 1–500 km radius. Select a station and drag or tap the dial, use the native heading slider or choose “Aim at station.” Coincident coordinates have no defined compass bearing. The build regenerates the two dated examples with each edition.

@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Look up Canadian spectrum bands, compare provincial transmitter counts and find operating TV stations near a receiving point.",
+  "description": "Look up Canadian spectrum bands, compare provincial transmitter counts and turn Channel Compass toward an operating digital TV station.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
@@ -12,7 +12,8 @@
     "TV",
     "antenna",
     "RF channel",
-    "true bearing"
+    "true bearing",
+    "Channel Compass"
   ],
   "icon": "radio-tower",
   "url": "/spectrum-explorer/",

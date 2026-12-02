@@ -149,6 +149,12 @@ if __name__ == "__main__":
         collect(source, ROOT / "web/tv-transmitters")
 
 
+def position(distance, bearing):
+    if bearing is None:
+        return "at the receiving point"
+    return f"{distance:.1f} km away at {round(bearing) % 360}° true"
+
+
 def write_examples(stage):
     from html import escape
 
@@ -158,15 +164,35 @@ def write_examples(stage):
     blocks = [
         f'<p>The TV station file is dated {escape(status["file_date"])}. It contains {status["count"]} operating Canadian television assignments with usable coordinates. {status["missing_coordinates"]} eligible rows lacked coordinates.</p>'
     ]
+    samples = []
     for city, callsign in [("Halifax", "CBHT-DT"), ("Vancouver", "CBUT-DT")]:
         coords = data["examples"][city]
-        rows = [r for r in data["stations"] if r[0] == callsign and r[2] == city]
-        if not rows:
-            continue
-        station = min(rows, key=lambda r: calculate(*coords, *r[-2:])[0])
-        distance, bearing = calculate(*coords, *station[-2:])
-        blocks.append(
-            f"<p>From the {city} example point ({coords[0]:.4f}, {coords[1]:.4f}), {callsign} broadcasts on RF channel {station[3]}. Its listed site is {distance:.1f} km away at {round(bearing)%360}° true.</p>"
-        )
+        located = [(calculate(*coords, *row[-2:]), row) for row in data["stations"]]
+
+        named = [(location, row) for location, row in located if row[0] == callsign and row[2] == city]
+        if named:
+            location, row = min(named, key=lambda item: item[0][0])
+            blocks.append(
+                f"<p>From the {city} example point ({coords[0]:.4f}, {coords[1]:.4f}), {callsign} "
+                f"broadcasts on RF channel {row[3]}. Its listed site is {position(*location)}.</p>"
+            )
+
+        digital = [(location, row) for location, row in located if row[4] == "Digital" and location[0] <= 90]
+        if digital:
+            location, row = min(digital, key=lambda item: (item[1][0] != callsign, item[0][0], item[1][0]))
+            samples.append(
+                f"<p><strong>{city} · {escape(row[0])}</strong> uses physical RF channel {row[3]}. "
+                f"From {coords[0]:.4f}°, {coords[1]:.4f}°, the transmitter is {position(*location)}.</p>"
+            )
+        else:
+            samples.append(f"<p>There are no operating digital TV assignments within 90 km of the {city} example point.</p>")
     page = directory / "index.html"
     page.write_text(page.read_text().replace("<!-- broadcast examples -->", "".join(blocks)))
+
+    compass = stage / "channel-compass/index.html"
+    digital_count = sum(row[4] == "Digital" for row in data["stations"])
+    edition = (
+        f'<p>ISED’s station file dated {escape(status["file_date"])} lists {digital_count:,} Canadian '
+        'operating digital TV assignments with coordinates.</p>'
+    )
+    compass.write_text(compass.read_text().replace("<!-- compass examples -->", edition + "".join(samples)))

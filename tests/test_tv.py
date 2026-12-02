@@ -1,9 +1,11 @@
 import sys, unittest, json
+import tempfile
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from television import stations, decimal_dms
+from television import stations, decimal_dms, write_examples
 
 
 class OperatingTV(unittest.TestCase):
@@ -35,3 +37,34 @@ class OperatingTV(unittest.TestCase):
         self.assertAlmostEqual(rows[0][-1], -63.656944, places=5)
         with self.assertRaises(ValueError):
             decimal_dms("448900", 90)
+
+
+    def test_compass_worked_examples_follow_the_station_edition(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            stage = Path(temporary)
+            for route in ("tv-transmitters", "channel-compass"):
+                (stage / route).mkdir()
+                shutil.copyfile(ROOT / "web" / route / "index.html", stage / route / "index.html")
+            directory = stage / "tv-transmitters"
+            data = {
+                "examples": {"Halifax": [44, -63], "Vancouver": [49, -123]},
+                "stations": [
+                    ["LOCAL-DT", "NS", "Halifax", 12, "Digital", 44, -63],
+                    ["CBHT-DT", "NS", "Halifax", 5, "Analog", 44, -63],
+                    ["CBUT-DT", "BC", "Vancouver", 27, "Digital", 49.5, -123],
+                    ["OTHER-DT", "BC", "Vancouver", 4, "Digital", 49, -123],
+                ],
+            }
+            (directory / "stations.json").write_text(json.dumps(data))
+            (directory / "status.json").write_text(json.dumps({
+                "file_date": "2030-01-02", "count": 4, "missing_coordinates": 0,
+            }))
+            write_examples(stage)
+            html = (stage / "channel-compass/index.html").read_text()
+            self.assertIn("2030-01-02", html)
+            self.assertIn("3 Canadian operating digital TV assignments", html)
+            self.assertIn("LOCAL-DT", html)
+            self.assertIn("physical RF channel 12", html)
+            self.assertIn("at the receiving point", html)
+            self.assertIn("physical RF channel 27", html)
+            self.assertIn("55.6 km away at 0° true", html)
