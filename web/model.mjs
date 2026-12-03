@@ -1,6 +1,9 @@
+export function frequencyKHz(value, unit) {
+  return String(value).trim() === '' ? NaN : Number(value) * ({kHz:1, MHz:1000, GHz:1000000}[unit]);
+}
+
 export function locate(bands,value,unit) {
-  if(String(value).trim()==='')return -1;
-  const n=Number(value)*({kHz:1,MHz:1000,GHz:1000000}[unit]);
+  const n=frequencyKHz(value,unit);
   return Number.isFinite(n)?bands.findIndex(b=>b.low<=n && n<b.high):-1;
 }
 export function matching(bands,term) {

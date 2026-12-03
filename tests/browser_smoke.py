@@ -33,6 +33,16 @@ def check_frequency_links(page, root_url):
         expect(page.locator("#band")).to_have_text(band["label"])
         expect(page.locator("#freq")).to_have_value(str(expected))
         expect(page.locator("#unit")).to_have_value("MHz")
+        if expected == 52:
+            expect(page.locator("#wavelength")).to_contain_text("52,000,000 Hz ≈ 5.77 m")
+        if expected == 0:
+            expect(page.locator("#wavelength")).to_contain_text("above 0 Hz")
+    page.locator("#freq").fill("0.1")
+    page.locator("#unit").select_option("GHz")
+    page.locator("#find").click()
+    expect(page.locator("#wavelength")).to_contain_text("100,000,000 Hz ≈ 3.00 m")
+    page.locator("#higher").click()
+    expect(page.locator("#wavelength")).to_contain_text("108,000,000 Hz ≈ 2.78 m")
 
 
 def check_channel_compass(page, root_url):
