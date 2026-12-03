@@ -1,23 +1,23 @@
 {
-  "checked": "2026-12-02",
+  "checked": "2026-12-03",
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8902,
-      "a": 4094,
+      "individual": 8900,
+      "a": 4092,
       "b": 554,
-      "c": 1826,
-      "d": 2871,
+      "c": 1824,
+      "d": 2869,
       "e": 4808
     },
     {
       "area": "British Columbia",
-      "individual": 21951,
-      "a": 9014,
+      "individual": 21955,
+      "a": 9015,
       "b": 1606,
       "c": 4280,
-      "d": 6301,
-      "e": 12937
+      "d": 6303,
+      "e": 12940
     },
     {
       "area": "Manitoba",
@@ -39,12 +39,12 @@
     },
     {
       "area": "Newfoundland and Labrador",
-      "individual": 1456,
+      "individual": 1457,
       "a": 662,
       "b": 206,
       "c": 458,
       "d": 547,
-      "e": 794
+      "e": 795
     },
     {
       "area": "Northwest Territories",
@@ -75,21 +75,21 @@
     },
     {
       "area": "Ontario",
-      "individual": 25490,
+      "individual": 25495,
       "a": 12955,
       "b": 2738,
       "c": 8115,
-      "d": 10473,
-      "e": 12535
+      "d": 10472,
+      "e": 12540
     },
     {
       "area": "Prince Edward Island",
-      "individual": 385,
+      "individual": 386,
       "a": 226,
-      "b": 55,
+      "b": 56,
       "c": 147,
-      "d": 188,
-      "e": 159
+      "d": 189,
+      "e": 160
     },
     {
       "area": "Quebec",
@@ -97,7 +97,7 @@
       "a": 9021,
       "b": 1466,
       "c": 4158,
-      "d": 6065,
+      "d": 6066,
       "e": 11082
     },
     {
