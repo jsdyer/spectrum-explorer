@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Look up Canadian spectrum bands, compare provincial transmitter counts and turn Channel Compass toward an operating digital TV station.",
+  "description": "Look up the services Canada lists for a frequency band, compare published transmitter records by province or territory, or aim a TV antenna with Channel Compass.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
