@@ -5,8 +5,18 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Try 3,550 MHz to compare terrestrial licence records across its entire allocation band. At 100 MHz, even a count of zero is compatible with FM reception. The map covers one published licence file. Turn Channel Compass toward an operating digital TV station from Halifax, Vancouver or your own coordinates. Compare the physical RF channel, distance and true bearing with your chosen antenna heading. The transmitter table also includes analog assignments. Your coordinates stay in the browser. Use the allocation search and provincial licence counts for other spectrum questions.
+Tap the full spectrum or drag across a range to zoom. The slider steps through even the narrowest allocations. Open a band to compare neighbouring services, then select a region to see how that band ranks there. Try 3,550 MHz to compare terrestrial licence records across its entire allocation band. At 100 MHz, even a count of zero is compatible with FM reception. The map covers one published licence file. Turn Channel Compass toward an operating digital TV station from Halifax, Vancouver or your own coordinates. Compare the physical RF channel, distance and true bearing with your chosen antenna heading. The transmitter table also includes analog assignments. Your coordinates stay in the browser. Use the allocation search and provincial licence counts for other spectrum questions.
 <!-- /coolcode:guide -->
+
+## Interactive spectrum and allocation directory
+
+The overview spans the full published table, currently zero up to but excluding 300 GHz. Both chart scales are linear and change units with the displayed span. The slider moves by allocation index so narrow bands remain selectable. Drag either strip to zoom, tap to select, or enter an exact frequency. The lower view starts around the selected band. The markers indicate the chosen frequency and band. A width on this chart measures frequency span.
+
+Service rows use case-insensitive wording matches defined in `web/model.mjs`. They overlap and include secondary uses and mentions in exceptions. Read the full wording and official footnotes before interpreting an allocation. The green row indicates at least one terrestrial licence record somewhere in the band. A shaded interval cannot establish transmission at a particular frequency.
+
+The [band directory](https://coolcode.ca/spectrum-explorer/bands/) links each allocation to its neighbours and all 13 regions. For example, open [3,500–3,650 MHz](https://coolcode.ca/spectrum-explorer/bands/3500000-khz/) and follow British Columbia to its regional ranking. Band share uses the national total for that band. Regional share uses all rows for that region. The published extract here contains aggregate counts only.
+
+The existing monthly import supplies the chart and all pages. Edit service patterns in `web/model.mjs`, chart examples in `web/index.html`, and directory rendering in `scripts/allocation_pages.py`. Run the development commands below and `python tests/browser_smoke.py` with the Playwright test dependencies and Chromium installed. Push to main for Pages publication. The offline build regenerates the directory and child sitemap. Band URLs encode the lower edge in kHz with a decimal point written as `p`.
 
 ## Allocation and licence records
 

@@ -34,6 +34,22 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_allocation_pages_and_sitemap(self):
+        from allocation_pages import slug, REGIONS
+        from xml.etree import ElementTree as ET
+        build(self.root)
+        dist = self.root / "dist"
+        bands = json.loads((dist/"data/bands.json").read_text())
+        locations = {n.text for n in ET.parse(dist/"sitemap.xml").findall(".//{*}loc")}
+        for path in [""] + [slug(b)+"/" for b in bands] + ["regions/"+k.lower()+"/" for k in REGIONS]:
+            self.assertIn("https://coolcode.ca/spectrum-explorer/bands/"+path, locations)
+            self.assertTrue((dist/"bands"/path/"index.html").is_file())
+        sample = next(b for b in bands if b["low"]<=3550000<b["high"])
+        page = (dist/"bands"/slug(sample)/"index.html").read_text()
+        self.assertIn("Compare nearby allocations",page)
+        self.assertIn("../regions/bc/#"+slug(sample),page)
+        self.assertIn(format(sample["regions"]["BC"][0],","),page)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

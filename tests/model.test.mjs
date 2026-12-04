@@ -12,3 +12,13 @@ test('Equivalent decimal frequencies stay on the same side of a shared edge',()=
   assert.equal(toMHz(4063),4.063);
   assert.ok(Number.isNaN(frequencyKHz('0x34','MHz')));
 });
+
+import {atFraction,viewport,bandPath} from '../web/model.mjs';
+test('zoom stays within the published boundaries and the far edge selects the last band',()=>{
+  assert.deepEqual(viewport(100,5000,2000),[0,2000]);
+  assert.deepEqual(viewport(1999,100,2000),[1900,2000]);
+  assert.equal(atFraction([0,2000],0),0);
+  assert.equal(locate(b,atFraction([0,2000],.5),'kHz'),1);
+  assert.equal(locate(b,atFraction([0,2000],1),'kHz'),1);
+  assert.equal(bandPath({low:8.3}),'./bands/8p3-khz/');
+});

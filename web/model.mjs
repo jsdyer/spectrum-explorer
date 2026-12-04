@@ -20,3 +20,24 @@ export function matching(bands,term) {
 export function counts(band,regions,metric) {
   return Object.keys(regions).map(k=>[k,...(band.regions[k]||[0,0])]).sort((a,b)=>b[1+metric]-a[1+metric]||regions[a[0]].localeCompare(regions[b[0]]));
 }
+
+export const lanes=[
+  ['Broadcast',/BROADCASTING/i,'#bf6a31'],
+  ['Amateur',/AMATEUR/i,'#8a549d'],
+  ['Mobile',/MOBILE/i,'#137d75'],
+  ['Fixed',/FIXED/i,'#3267a4'],
+  ['Satellite',/SATELLITE/i,'#986817'],
+  ['Radio astronomy',/RADIO ASTRONOMY/i,'#ad4260']
+];
+export function viewport(center,width,maximum) {
+  const span=Math.min(maximum,Math.max(.001,width));
+  const low=Math.max(0,Math.min(maximum-span,center-span/2));
+  return [low,Math.min(maximum,low+span)];
+}
+export function atFraction([low,high],fraction) {
+  const x=low+(high-low)*Math.max(0,Math.min(1,fraction));
+  return x>=high ? high-Math.max(Number.EPSILON*high,Number.MIN_VALUE) : x;
+}
+export function bandPath(b) {
+  return './bands/'+String(b.low).replace('.','p')+'-khz/';
+}

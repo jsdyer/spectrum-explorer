@@ -64,6 +64,37 @@ def check_frequency_links(page, root_url):
     expect(page.locator("#wavelength")).to_contain_text("108,000,000 Hz ≈ 2.78 m")
 
 
+def check_spectrum(page, root_url):
+    page.goto(root_url)
+    expect(page.locator("#band-page")).to_be_visible()
+    page.click("#reset-range")
+    expect(page.locator("#range-title")).to_have_text("0 Hz to 300 GHz")
+    page.locator("#overview").click(position={"x":0,"y":10})
+    expect(page.locator("#band")).to_contain_text("0 - 8.3 kHz")
+    page.locator("#sweep").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#band")).to_contain_text("8.3 - 9 kHz")
+    page.click("#zoom-band")
+    expect(page.locator("#detail-axis-unit")).to_have_text("kHz")
+    page.click("#reset-range")
+    box = page.locator("#detail").bounding_box()
+    page.mouse.move(box["x"]+box["width"]*.1,box["y"]+10)
+    page.mouse.down()
+    page.mouse.move(box["x"]+box["width"]*.2,box["y"]+10,steps=5)
+    page.mouse.up()
+    assert 40000<float(page.input_value("#freq"))<50000
+    assert not page.is_disabled("#zoom-out")
+    page.get_by_role("button",name="Mobile · 3550 MHz").click()
+    page.locator("#band-page").click()
+    expect(page.locator("h1")).to_contain_text("3500")
+    page.get_by_role("link",name="British Columbia",exact=True).click()
+    expect(page.locator("h1")).to_contain_text("British Columbia")
+    assert page.locator(":target").count()==1
+    page.set_viewport_size({"width":320,"height":800})
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.set_viewport_size({"width":1280,"height":1000})
+
+
 def check_channel_compass(page, root_url):
     """Use the public navigation and compare the compass readouts with the saved edition."""
     data = json.loads((ROOT / "dist/tv-transmitters/stations.json").read_text())
@@ -145,6 +176,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_spectrum(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_frequency_links(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector('#rows tr')

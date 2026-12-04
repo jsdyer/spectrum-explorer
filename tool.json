@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Look up the services Canada lists for a frequency band, compare published transmitter records by province or territory, or aim a TV antenna with Channel Compass.",
+  "description": "Zoom across Canadian radio frequencies, inspect each allocation and compare terrestrial licence records by band, province and territory. Explore TV transmitters and amateur call signs.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
@@ -9,11 +9,19 @@
     "radio",
     "ISED",
     "allocation",
+    "amateur radio",
+    "qualifications",
+    "call signs",
     "TV",
     "antenna",
     "RF channel",
     "true bearing",
-    "Channel Compass"
+    "Channel Compass",
+    "antenna direction",
+    "digital TV",
+    "frequency chart",
+    "spectrum allocation",
+    "wavelength"
   ],
   "icon": "radio-tower",
   "url": "/spectrum-explorer/",
@@ -64,6 +72,41 @@
           "unit": "TV station records"
         }
       }
+    ]
+  },
+  "use_cases": [
+    {
+      "path": "bands/",
+      "title": "Canadian radio frequency allocations by band and region"
+    },
+    {
+      "path": "channel-compass/",
+      "title": "Channel Compass: turn a TV antenna toward a Canadian digital transmitter"
+    },
+    {
+      "path": "amateur-call-signs/",
+      "title": "Canadian amateur radio clubs and special-event call signs"
+    },
+    {
+      "path": "amateur-call-signs/provincial-counts/",
+      "title": "Assigned amateur radio call signs by province and territory"
+    },
+    {
+      "path": "amateur-call-signs/qualifications/",
+      "title": "Canadian amateur radio qualifications by province and territory"
+    },
+    {
+      "path": "tv-transmitters/",
+      "title": "Find over-the-air TV channels and true bearings"
+    }
+  ],
+  "result_directory": {
+    "path": "amateur-call-signs/",
+    "title": "Amateur radio calls and provincial counts",
+    "additional_paths": [
+      "tv-transmitters/",
+      "channel-compass/",
+      "bands/"
     ]
   }
 }
