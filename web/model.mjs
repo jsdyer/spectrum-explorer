@@ -41,3 +41,8 @@ export function atFraction([low,high],fraction) {
 export function bandPath(b) {
   return './bands/'+String(b.low).replace('.','p')+'-khz/';
 }
+
+export function atlasURL(province,band) {
+  const query=new URLSearchParams({province,lowKHz:band.low,highKHz:band.high});
+  return 'https://coolcode.ca/spectrumatlas/?'+query;
+}

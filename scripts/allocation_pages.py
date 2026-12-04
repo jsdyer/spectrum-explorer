@@ -20,6 +20,10 @@ def total(b):
 def link(href,label):
     return f'<a href="{e(href)}">{e(label)}</a>'
 
+def atlas(b,k):
+    url=f'https://coolcode.ca/spectrumatlas/?province={k}&lowKHz={decimal(b["low"])}&highKHz={decimal(b["high"])}'
+    return f'<a href="{e(url)}" aria-label="View records for {e(REGIONS[k])}, {e(b["label"])} in Spectrum Atlas">View records</a>'
+
 def table(headings,rows):
     return ('<div class="scroll" tabindex="0" role="region" aria-label="Allocation records"><table><thead><tr>'
             +''.join('<th scope="col">'+e(h)+'</th>' for h in headings)
@@ -31,6 +35,9 @@ def write_allocations(stage):
     status=json.loads((stage/'data/status.json').read_text())
     if len({slug(b) for b in bands})!=status['count'] or len(bands)!=status['count'] or sum(map(total,bands))!=status['assignment_count']:
         raise ValueError('Allocation directory disagrees with the source totals')
+    atlas_note=('<p>View records opens individual entries in Spectrum Atlas. It filters its own dated terrestrial extract '
+                'by transmit centre frequency, including the lower band edge and excluding the upper edge. '
+                'Different editions or record filters can give different totals.</p>')
     source=(f'<section><h2>What these counts cover</h2><p>ISED’s {e(str(status["table"]))} allocation table and terrestrial licence extract dated {e(status["edition"])} were retrieved on {e(status["retrieved"])}. '
             'Each row counts once at its transmit centre frequency. A reported position can have multiple rows. '
             'Coordinates are counted once per region and band. The same position can appear in several bands. '
@@ -70,7 +77,7 @@ def write_allocations(stage):
         rows=[]
         for k in sorted(REGIONS,key=lambda k:-b['regions'].get(k,[0])[0]):
             count,pairs=b['regions'].get(k,[0,0])
-            rows.append((link('../regions/'+k.lower()+'/#'+slug(b),REGIONS[k]),f'{count:,}',f'{pairs:,}',f'{count/n:.1%}' if n else '—'))
+            rows.append((link('../regions/'+k.lower()+'/#'+slug(b),REGIONS[k]),f'{count:,}'+('<br>'+atlas(b,k) if count else ''),f'{pairs:,}',f'{count/n:.1%}' if n else '—'))
         width=decimal(Decimal(str(b['high']))-Decimal(str(b['low'])))
         body=(f'<p>{link("../../"+chart(b),"Zoom to this band on the interactive spectrum")}</p>'
               f'<section class="card"><h2>Published services and conditions</h2><ul>{services}</ul>'
@@ -78,7 +85,7 @@ def write_allocations(stage):
               f'<p>The band starts at {decimal(b["low"])} kHz and ends just below {decimal(b["high"])} kHz. Its width is {width} kHz.</p></section>'
               '<h2>Compare nearby allocations</h2>'+table(['Band','Published wording','Licence rows'],adjacent)
               +'<h2>Compare regions</h2><p>Choose a region to see where this band ranks there. Shares use the national row count for this band.</p>'
-              +table(['Region','Licence rows','Distinct coordinates','Share'],rows))
+              +atlas_note+table(['Region','Licence rows','Distinct coordinates','Share'],rows))
         page(slug(b)+'/',b['label']+' in Canada',f'Canada’s allocation table lists this range with {n:,} matching transmitter records across the entire band in the terrestrial licence extract. Compare neighbouring services and regional counts.',body)
     for k,name in REGIONS.items():
         ranked=sorted(bands,key=lambda b:-b['regions'].get(k,[0])[0])
@@ -87,7 +94,7 @@ def write_allocations(stage):
         rows=[]
         for b in ranked:
             count,pairs=b['regions'].get(k,[0,0])
-            rows.append((f'<span id="{slug(b)}">'+band_link(b,'../../')+'</span>',f'{count:,}',f'{pairs:,}',f'{count/n:.1%}' if n else '—',e(b['services'])))
+            rows.append((f'<span id="{slug(b)}">'+band_link(b,'../../')+'</span>',f'{count:,}'+('<br>'+atlas(b,k) if count else ''),f'{pairs:,}',f'{count/n:.1%}' if n else '—',e(b['services'])))
         page('regions/'+k.lower()+'/',name+' transmitter records by frequency band',
              f'The ISED terrestrial file contains {n:,} rows in {name} across {active} of {len(bands)} allocation bands. Compare published frequencies, services and reported positions.',
-             '<p>Ranked by row count. Shares use this region’s total. Select a band to compare it across Canada.</p>'+table(['Band','Rows','Distinct coordinates','Share','National allocation'],rows))
+             '<p>Ranked by row count. Shares use this region’s total. Select a band to compare it across Canada.</p>'+atlas_note+table(['Band','Rows','Distinct coordinates','Share','National allocation'],rows))

@@ -85,11 +85,16 @@ def check_spectrum(page, root_url):
     assert 40000<float(page.input_value("#freq"))<50000
     assert not page.is_disabled("#zoom-out")
     page.get_by_role("button",name="Mobile · 3550 MHz").click()
+    atlas = "https://coolcode.ca/spectrumatlas/?province=BC&lowKHz=3500000&highKHz=3650000"
+    expect(page.locator("#atlas-region")).to_have_attribute("href",atlas)
+    expect(page.locator('#rows a[aria-label*="British Columbia"]')).to_have_attribute("href",atlas)
     page.locator("#band-page").click()
+    expect(page.locator('a[aria-label*="British Columbia"]')).to_have_attribute("href",atlas)
     expect(page.locator("h1")).to_contain_text("3500")
     page.get_by_role("link",name="British Columbia",exact=True).click()
     expect(page.locator("h1")).to_contain_text("British Columbia")
     assert page.locator(":target").count()==1
+    expect(page.locator("tr:has(:target) a[aria-label]")).to_have_attribute("href",atlas)
     page.set_viewport_size({"width":320,"height":800})
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.set_viewport_size({"width":1280,"height":1000})

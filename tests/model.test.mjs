@@ -22,3 +22,8 @@ test('zoom stays within the published boundaries and the far edge selects the la
   assert.equal(locate(b,atFraction([0,2000],1),'kHz'),1);
   assert.equal(bandPath({low:8.3}),'./bands/8p3-khz/');
 });
+
+import {atlasURL} from '../web/model.mjs';
+test('Atlas receives exact fractional kHz edges and the public province only',()=>{
+  assert.equal(atlasURL('NS',{low:8.3,high:9}), 'https://coolcode.ca/spectrumatlas/?province=NS&lowKHz=8.3&highKHz=9');
+});

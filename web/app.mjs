@@ -1,5 +1,5 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
-import {frequencyKHz,toMHz,locate,matching,counts,bandPath} from './model.mjs';
+import {frequencyKHz,toMHz,locate,matching,counts,bandPath,atlasURL} from './model.mjs';
 import {spectrum} from './spectrum.mjs';
 let display,focusBand=true;
 const regions={BC:'British Columbia',NS:'Nova Scotia',AB:'Alberta',SK:'Saskatchewan',MB:'Manitoba',ON:'Ontario',QC:'Québec',NB:'New Brunswick',PE:'Prince Edward Island',NL:'Newfoundland and Labrador',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
@@ -36,6 +36,8 @@ function mapSelection(rows,metric){
   const map=$('map');
   map.setAttribute('viewBox','0 0 '+shapes.width+' '+shapes.height);
   const info=()=>{
+    $('atlas-region').href=atlasURL(region,data[i]);
+    $('atlas-region').textContent='Inspect individual records in '+regions[region]+' for '+data[i].label+' in Spectrum Atlas';
     $('region-page').href='./bands/regions/'+region.toLowerCase()+'/';
     $('region-page').textContent='Compare all bands in '+regions[region];
     const chosen=rows.find(r=>r[0]===region);
@@ -84,7 +86,13 @@ function draw(){
   mapSelection(rows,metric);
   $('rows').replaceChildren(...rows.map(([k,n,c])=>{
     const tr=el('tr'),name=el('td',regions[k]),bar=el('span',undefined,'bar');
-    bar.style.width=100*(metric?c:n)/Math.max(1,rows[0][1+metric])+'%';name.replaceChildren(link(regions[k],'./bands/regions/'+k.toLowerCase()+'/'),bar);tr.append(name,el('td',num(n)),el('td',num(c)));return tr;
+    bar.style.width=100*(metric?c:n)/Math.max(1,rows[0][1+metric])+'%';name.replaceChildren(link(regions[k],'./bands/regions/'+k.toLowerCase()+'/'),bar);const records=el('td',num(n));
+    if(n) {
+      const open=link('View records',atlasURL(k,b));
+      open.setAttribute('aria-label','View records for '+regions[k]+' in Spectrum Atlas');
+      records.append(el('br'),open);
+    }
+    tr.append(name,records,el('td',num(c)));return tr;
   }));
   $('lower').disabled=i<=0;$('higher').disabled=i>=data.length-1;
 }
