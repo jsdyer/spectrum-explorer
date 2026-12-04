@@ -1,6 +1,13 @@
-export function frequencyKHz(value, unit) {
-  return String(value).trim() === '' ? NaN : Number(value) * ({kHz:1, MHz:1000, GHz:1000000}[unit]);
+// Move the decimal point before conversion to binary so an exact lower
+// boundary such as 4.063 MHz stays in the same band in every unit.
+function shift(value, places) {
+  const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:e([+-]?\d+))?$/i.exec(String(value).trim());
+  return match ? Number(match[1] + 'e' + (Number(match[2] || 0) + places)) : NaN;
 }
+export function frequencyKHz(value, unit) {
+  return shift(value, {kHz:0, MHz:3, GHz:6}[unit]);
+}
+export const toMHz = khz => shift(khz,-3);
 
 export function locate(bands,value,unit) {
   const n=frequencyKHz(value,unit);

@@ -1,4 +1,5 @@
 """Exercise the built starter at a project subpath in Chromium."""
+from decimal import Decimal
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,11 +25,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def check_frequency_links(page, root_url):
     bands = json.loads((ROOT / "dist/data/bands.json").read_text())
     for query, expected in [
-        ("mhz=52", 52), ("mhz=54", 54), ("mhz=0.0083", 0.0083), ("mhz=0", 0),
+        ("mhz=4.063", 4.063), ("mhz=52", 52), ("mhz=54", 54), ("mhz=0.0083", 0.0083), ("mhz=0", 0),
         ("mhz=", 3550), ("mhz=0x34", 3550), ("mhz=NaN", 3550),
         ("mhz=-1", 3550), ("mhz=300000", 3550),
     ]:
-        band = next(row for row in bands if row["low"] <= expected * 1000 < row["high"])
+        khz = float(Decimal(str(expected)) * 1000)
+        band = next(row for row in bands if row["low"] <= khz < row["high"])
         page.goto(f"{root_url}?{query}")
         expect(page.locator("#band")).to_have_text(band["label"])
         expect(page.locator("#freq")).to_have_value(str(expected))
@@ -37,7 +39,24 @@ def check_frequency_links(page, root_url):
             expect(page.locator("#wavelength")).to_contain_text("52,000,000 Hz ≈ 5.77 m")
         if expected == 0:
             expect(page.locator("#wavelength")).to_contain_text("above 0 Hz")
+    page.get_by_role("button", name="FM · 100 MHz").click()
+    expect(page.locator("#reading")).to_contain_text("100 MHz falls in")
+    expect(page.locator("#services")).to_contain_text("BROADCASTING")
+    expect(page.locator("#share")).to_have_attribute("href","?mhz=100")
+    if page.inner_text("#tx") == "0 records":
+        expect(page.locator("#count-note")).to_contain_text("No matching")
+    page.locator("#record-filter").check()
+    populated = [b for b in bands if any(pair[0] for pair in b["regions"].values())]
+    assert page.locator("#bands option").count() == len(populated)
+    expect(page.locator("#coverage")).to_contain_text(str(len(populated))+" of the "+str(len(bands)))
+    page.get_by_role("button",name="Mobile · 3550 MHz").click()
+    expect(page.locator("#record-filter")).not_to_be_checked()
     page.locator("#freq").fill("0.1")
+    expect(page.locator("#notice")).to_contain_text("Find band")
+    expect(page.locator("#reading")).to_contain_text("3550 MHz")
+    page.set_viewport_size({"width":320,"height":800})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width":1280,"height":1000})
     page.locator("#unit").select_option("GHz")
     page.locator("#find").click()
     expect(page.locator("#wavelength")).to_contain_text("100,000,000 Hz ≈ 3.00 m")

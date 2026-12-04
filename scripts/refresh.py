@@ -1,6 +1,7 @@
 """Join Canadian frequency allocations to counts of published terrestrial TX centres."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from decimal import Decimal, DecimalException
 from datetime import date, datetime, timezone
 import argparse
 import csv
@@ -42,8 +43,9 @@ def compile_edition(table,archive,edition,url):
                 if len(row)!=len(header):skipped['row width']+=1;continue
                 region,tx,lat,lon=[row[i].strip()for i in indices]
                 if region not in REGIONS:skipped['unrecognized region']+=1;continue
-                try: value=float(tx)*1000
-                except ValueError:skipped['missing TX']+=1;continue
+                # Convert in decimal first so an exact edge stays in the higher band.
+                try: value=float(Decimal(tx)*1000)
+                except (ValueError, DecimalException):skipped['missing TX']+=1;continue
                 index=bisect_right(minimums,value)-1
                 if not math.isfinite(value) or value<=0 or index<0 or value>=bands[-1]['high']:skipped['outside frequency range']+=1;continue
                 key=(index,region);counts[key]+=1

@@ -5,12 +5,14 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Turn Channel Compass toward an operating digital TV station from Halifax, Vancouver or your own coordinates. Compare the physical RF channel, distance and true bearing with your chosen antenna heading. The transmitter table also includes analog assignments. Your coordinates stay in the browser. Use the allocation search and provincial licence counts for other spectrum questions.
+Try 3,550 MHz to compare terrestrial licence records across its entire allocation band. At 100 MHz, even a count of zero is compatible with FM reception. The map covers one published licence file. Turn Channel Compass toward an operating digital TV station from Halifax, Vancouver or your own coordinates. Compare the physical RF channel, distance and true bearing with your chosen antenna heading. The transmitter table also includes analog assignments. Your coordinates stay in the browser. Use the allocation search and provincial licence counts for other spectrum questions.
 <!-- /coolcode:guide -->
 
 ## Allocation and licence records
 
 A frequency lookup returns the national allocation containing the entered frequency in kHz, MHz or GHz. Search the official service wording, including secondary services, or move to an adjacent band. A keyboard-accessible map lets you select a province and compare record counts geographically. Its public-domain Natural Earth 1:50m outlines use a Lambert conformal conic projection. Run `python scripts/map_regions.py` to regenerate them. [Boundary source and terms](https://www.naturalearthdata.com/about/terms-of-use/).
+
+The examples above the controls select a frequency and clear the filters. The checkbox limits browsing to bands with published rows. Use “Link to this frequency” to reopen a result in MHz. Unit conversion shifts decimal positions before rounding so shared boundaries such as 4.063 MHz select the same band in every unit.
 
 The regional table ranks all ten provinces and three territories by published transmitter rows or distinct coordinate pairs. Follow [Spectrum Atlas](https://coolcode.ca/spectrumatlas/) to inspect the individual mapped records.
 
