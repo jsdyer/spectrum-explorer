@@ -1,0 +1,22 @@
+:root{font:16px/1.5 system-ui,sans-serif;color:#142a3b;background:#edf2f3;--ink:#102b45;--teal:#00695e}
+*{box-sizing:border-box}body{margin:0}a{color:#075774;text-underline-offset:.18em}a:hover{text-decoration-thickness:2px}
+.wrap{width:min(1100px,94%);margin:auto}header{background:linear-gradient(125deg,#0d2136,#104052);color:#fff;border-bottom:4px solid #66dfbe;padding:1rem 0}
+header a,.map a{color:#adf2db}nav,.row,#legend{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}nav{gap:1.3rem}
+h1,h2,h3,p{margin:.4rem 0 .8rem}h1{font-size:clamp(1.8rem,4.2vw,3rem);line-height:1.08;letter-spacing:-.04em}h2{font-size:1.32rem;line-height:1.25}header p,#sources p{max-width:83ch}
+.eyebrow{font:700 .83rem/1.4 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}header .eyebrow{color:#94e7cf;margin-top:1.6rem}
+main{padding:1rem 0 2rem}.controls,.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.4rem 0 1rem}.pair{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:1rem}
+label{font-weight:700;min-width:0}button,select{font:inherit;color:var(--ink);background:white;border:1px solid #65818c;border-radius:.45rem;min-height:44px;padding:.45rem .7rem;cursor:pointer}select{width:100%;display:block;margin-top:.2rem}
+button:hover{border-color:var(--teal);text-decoration:underline}button[aria-pressed=true]{background:var(--teal);color:white;font-weight:700;border-color:#82e4c8}button[aria-pressed=true]::before{content:'✓ '}
+:focus-visible{outline:3px solid #de7516;outline-offset:3px}
+.card,.map{border-radius:.8rem;padding:clamp(.9rem,2vw,1.4rem);border:1px solid #bccdd1;background:white;overflow-wrap:anywhere}.card+.card,#national,#sources{margin-top:1rem}.map{color:#f2fbff;background:var(--ink)}.map p,#legend,small{font-size:.86rem}.map .row{justify-content:space-between}
+svg{display:block;width:100%;height:clamp(280px,34vw,410px);touch-action:manipulation}path{stroke:#11283c;stroke-width:.65;vector-effect:non-scaling-stroke;cursor:pointer}path:hover{stroke:white;stroke-width:2}circle{pointer-events:none;fill:none;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #000)}
+#legend span{display:inline-flex;align-items:center;gap:.28rem}#legend i{width:.9rem;height:.9rem;border:1px solid #a1c5d2;border-radius:3px}
+#hover{min-height:2.6em;margin:.7rem 0 0}.amount{display:block;font-size:clamp(1.6rem,3vw,2.35rem);font-weight:760;letter-spacing:-.04em;color:var(--teal);font-variant-numeric:tabular-nums}
+.total{background:#e5f5ef;padding:.9rem;margin-top:1rem;border-radius:.5rem}.total p:last-child{margin-bottom:0}
+#roster article{padding:.8rem 0;border-top:1px solid #d1dfe2;display:grid;grid-template-columns:1fr 1.6fr;gap:1rem;align-items:center}article button{width:100%;text-align:left}article p{margin:.25rem 0}.bar{height:.55rem;background:#dbe6eb;border-radius:1rem;overflow:hidden}.bar i{display:block;height:100%;background:#068370}
+#blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:.4rem}#blocks a{display:grid;align-content:start;padding:.5rem;background:#e9eff5;border-radius:.35rem;text-decoration:none;border-top:4px solid #61778c}#blocks a.new{background:#daf4e9;border-color:#09836d}#blocks a.active{outline:2px solid var(--ink);outline-offset:-2px}#blocks a:focus-visible{outline:3px solid #de7516;outline-offset:2px}#blocks a:hover{text-decoration:underline}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.6rem;border-bottom:1px solid #cbd7dc;white-space:nowrap}th{background:#e9eff5}th:first-child{text-align:left;white-space:normal;min-width:13rem}tbody th{background:inherit}tbody tr:hover{background:#eef9f6}
+#sources li{margin:.5rem 0}
+@media(max-width:760px){.pair,.controls,#roster article{grid-template-columns:minmax(0,1fr)}.pair{gap:.7rem}#roster article{gap:.4rem}#blocks{grid-template-columns:repeat(2,minmax(0,1fr))}.map .row button{font-size:.88rem}nav{gap:.65rem}}
+
+.quick{display:none}@media(max-width:760px){.quick{display:block;font-weight:650}}

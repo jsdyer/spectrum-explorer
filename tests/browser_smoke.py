@@ -215,6 +215,34 @@ def main():
                 assert '0 operating' in page.locator('#station-status').inner_text()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 check_channel_compass(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
+                root=f"http://127.0.0.1:{server.server_port}/example-tool/"
+                page.goto(root)
+                page.get_by_role('link',name='What did carriers pay for 5G spectrum?').click()
+                page.wait_for_selector('#geo path')
+                assert page.locator('#geo path').count()==172
+                assert '$2,089,828,000' in page.inner_text('#reading')
+                page.select_option('#bidder','RO')
+                assert '$777,434,924' in page.inner_text('#reading')
+                assert '$3,325,600,269' in page.inner_text('#reading')
+                assert 'AS812' in page.locator('#reading a').get_attribute('href')
+                page.click('#zoom')
+                page.select_option('#area','4-015')
+                assert 'cannot be isolated' in page.inner_text('#reading')
+                assert '$10,200 assignment for 6 areas' in page.inner_text('#roster')
+                page.reload()
+                page.wait_for_selector('#geo path')
+                assert page.input_value('#area')=='4-015' and page.input_value('#bidder')=='RO'
+                assert page.get_attribute('#zoom','aria-pressed')=='true'
+                page.set_viewport_size({'width':320,'height':800})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                with page.expect_download() as event:
+                    page.click('#download')
+                assert event.value.suggested_filename=='3500-mhz-RO-areas.csv'
+                page.get_by_role('button',name='Vancouver',exact=True).click()
+                assert '$488,360,070' in page.inner_text('#reading')
+                page.locator('#blocks a').first.click()
+                page.wait_for_selector('#rows tr')
+                assert page.input_value('#freq')=='3455'
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published data interaction and mobile layout")

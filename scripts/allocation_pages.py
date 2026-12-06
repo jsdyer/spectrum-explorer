@@ -86,6 +86,8 @@ def write_allocations(stage):
               '<h2>Compare nearby allocations</h2>'+table(['Band','Published wording','Licence rows'],adjacent)
               +'<h2>Compare regions</h2><p>Choose a region to see where this band ranks there. Shares use the national row count for this band.</p>'
               +atlas_note+table(['Region','Licence rows','Distinct coordinates','Share'],rows))
+        if b['low'] < 3650000 and b['high'] > 3450000:
+            body = '<p><a href="../../3500-mhz-auction/">Map what carriers paid for 3500 MHz spectrum in the 2021 auction</a></p>'+body
         page(slug(b)+'/',b['label']+' in Canada',f'Canada’s allocation table lists this range with {n:,} matching transmitter records across the entire band in the terrestrial licence extract. Compare neighbouring services and regional counts.',body)
     for k,name in REGIONS.items():
         ranked=sorted(bands,key=lambda b:-b['regions'].get(k,[0])[0])

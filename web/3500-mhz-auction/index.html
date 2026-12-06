@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much did Canadian carriers pay for 5G spectrum? 3500 MHz auction map</title>
+<meta name="description" content="Compare Rogers, Bell, TELUS and other bidders in Canada’s $8.91 billion 3500 MHz auction. Map local prices, see frequency blocks and check the official results.">
+<link rel="canonical" href="https://coolcode.ca/spectrum-explorer/3500-mhz-auction/">
+<link rel="stylesheet" href="./auction.css"><script type="module" src="./auction.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head><body data-tool-id="spectrum-explorer">
+<header><div class="wrap"><nav><a href="../">← Spectrum Explorer</a> <a href="#national">National prices</a> <a href="#sources">Sources</a></nav>
+<p class="eyebrow">Canada · 2021 spectrum auction · CAD</p>
+<h1>How much did carriers pay for 5G spectrum?</h1>
+<p>Canada’s 3500 MHz auction set a final price of <strong>$8,911,563,543</strong>. Companies first bid for blocks of spectrum in each area. They could then pay extra to secure particular frequencies.</p>
+</div></header>
+<main class="wrap">
+<p id="loading" role="status">Loading the 172 service areas…</p>
+<noscript>The national results and source files are available below. Enable JavaScript to explore local prices.</noscript>
+<section id="explore" hidden aria-label="Auction map">
+<div class="controls">
+<label>Show prices for<select id="bidder"></select></label>
+<label>Service area<select id="area"></select></label>
+</div>
+<div id="picks" class="row" aria-label="Example areas"></div>
+<p class="quick"><a href="#reading" id="quick-price"></a> · <a href="#roster-title">See all local companies ↓</a></p>
+<div class="pair">
+<section class="map">
+<div class="row"><h2 id="map-title">Base price by area</h2><button id="zoom" aria-pressed="false">Zoom to area</button></div>
+<p>Choose a shape or use the service area list. White outlines mark your selection.</p>
+<svg id="geo" viewBox="-8 -8 842 720" aria-hidden="true"></svg>
+<div id="legend"></div><p id="hover"></p>
+</section>
+<section class="card" aria-live="polite" aria-atomic="true" id="reading"></section>
+</div>
+<p class="row"><a id="share">Link to this comparison</a><button id="download">Download area prices (.csv)</button></p>
+<section class="card"><h2 id="roster-title"></h2><p>Select a company to trace its prices across Canada. The bars compare the base charges for this area. A grouped assignment charge covers several areas together.</p><div id="roster"></div></section>
+<section class="card"><h2>Which frequencies did they get?</h2>
+<p>Each letter covers 10 MHz. Dark outlines mark the selected company. Select a block to open its centre frequency in Spectrum Explorer. A transitioned block carries an earlier holding into this band.</p>
+<div id="blocks"></div></section>
+</section>
+<section class="card" id="national"><h2>What was each company’s final price across Canada?</h2>
+<p>The base charges totalled $8,831,029,798. Frequency assignments added $80,533,745. These are one-time auction prices. They exclude tower construction, network equipment and operating costs.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="National results, scroll for all columns">
+<table><thead><tr><th scope="col">Company in 2021</th><th scope="col">New blocks</th><th scope="col">Transitioned</th><th scope="col">Base</th><th scope="col">Assignment</th><th scope="col">Final price</th></tr></thead>
+<tbody><!-- national rows --></tbody></table></div></section>
+<section id="sources"><h2>How to read these prices</h2>
+<p>Innovation, Science and Economic Development Canada (ISED) held the auction from June 15 to July 23, 2021. The 20 blocks in each area span 3450–3650 MHz. Of 3,440 area and block combinations, 1,495 were newly awarded, 1,936 transitioned and nine remained with ISED. Conditions and geographic restrictions can differ between blocks.</p>
+<p>The map uses the allocation stage’s final base prices, also called clock prices. An assignment price is the extra charge for particular frequencies. Where ISED priced several areas together, the tool shows that charge for the group and counts it once in the national total. It never divides it among individual areas. The published prices describe the auction outcome. They cannot confirm cash collection, present ownership or mobile coverage.</p>
+<p>Historical results checked December 6, 2026. The simplified Tier 4 boundaries locate the service areas approximately. Each area number links the results to the map. These licences allow flexible use, including 5G. Select a bidder in the national table to see its local charges.</p>
+<ul>
+<li><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions/spectrum-auction-publications/3500-mhz-auction-final-results">ISED final results and block grid</a> · <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/sites/default/files/attachments/2022/3500MHz-AuctionResults.xlsx">Workbook (.xlsx)</a></li>
+<li><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/spectrum-auctions/spectrum-auction-publications/auction-spectrum-licences-3500-mhz-band">Auction summary and rules</a> · <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/sites/default/files/documents/3500%20MHz_EN.zip">Bidding data (.zip)</a>. See Allocation Status and All Assignment Round Results for the prices used here.</li>
+<li><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/service-areas-competitive-licensing">ISED service areas and boundary files</a> · <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a></li>
+</ul>
+<p>Selections and CSV exports run in this browser. A shared link includes the chosen area and bidder. <a href="https://github.com/jsdyer/spectrum-explorer">Source code and calculations</a></p>
+<p><a href="../?mhz=3550#spectrum">Explore the frequency allocation</a> · <a href="https://coolcode.ca/ix-ledger/?network=Rogers#network">Map internet exchange listings</a> · <a href="https://coolcode.ca/spectrumatlas/">Look up Canadian transmitter sites</a></p>
+</section></main></body></html>

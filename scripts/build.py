@@ -3,6 +3,7 @@
 from html import escape
 from television import write_examples
 from allocation_pages import write_allocations
+from import_auction import validate as validate_auction
 import json
 from pathlib import Path
 import re
@@ -43,6 +44,21 @@ def metadata(root=ROOT):
     return tool
 
 
+def write_auction(stage):
+    directory = stage / "3500-mhz-auction"
+    data = json.loads((directory / "results.json").read_text(encoding="utf-8"))
+    validate_auction(data)
+    rows = []
+    def total(item):
+        return item["clock"] + item["extra"]
+    for code,b in sorted(data["bidders"].items(),key=lambda item:-total(item[1])):
+        rows.append(f'<tr><th scope="row"><a href="?bidder={code}">{escape(b["name"])}</a></th>'
+                    f'<td>{b["won"]}</td><td>{b["old"]}</td><td>${b["clock"]:,}</td>'
+                    f'<td>${b["extra"]:,}</td><td><strong>${total(b):,}</strong></td></tr>')
+    index = directory / "index.html"
+    index.write_text(index.read_text(encoding="utf-8").replace("<!-- national rows -->","".join(rows)),encoding="utf-8")
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -66,6 +82,7 @@ def build(root=ROOT):
         index.write_text(page, encoding="utf-8")
         write_examples(stage)
         write_allocations(stage)
+        write_auction(stage)
         sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
         for html_file in sorted(stage.rglob("index.html")):
             match = re.search(r'<link rel="canonical" href="([^"]+)"', html_file.read_text())

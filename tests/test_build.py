@@ -44,9 +44,12 @@ class BuildTests(unittest.TestCase):
         for path in [""] + [slug(b)+"/" for b in bands] + ["regions/"+k.lower()+"/" for k in REGIONS]:
             self.assertIn("https://coolcode.ca/spectrum-explorer/bands/"+path, locations)
             self.assertTrue((dist/"bands"/path/"index.html").is_file())
+        self.assertIn("https://coolcode.ca/spectrum-explorer/3500-mhz-auction/", locations)
+        self.assertIn("$3,325,600,269", (dist/"3500-mhz-auction/index.html").read_text())
         sample = next(b for b in bands if b["low"]<=3550000<b["high"])
         page = (dist/"bands"/slug(sample)/"index.html").read_text()
         self.assertIn("Compare nearby allocations",page)
+        self.assertIn("../../3500-mhz-auction/",page)
         self.assertIn("../regions/bc/#"+slug(sample),page)
         self.assertIn(format(sample["regions"]["BC"][0],","),page)
 
