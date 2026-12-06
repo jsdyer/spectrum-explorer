@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who gets notified about a new cell tower in Canada? | Spectrum Explorer</title>
+<meta name="description" content="Raise a model cell tower to see who gets notice under Canada’s default consultation rules. Compare Calgary application fees for new towers and shared sites.">
+<link rel="canonical" href="https://coolcode.ca/spectrum-explorer/cell-tower-rules/">
+<meta property="og:title" content="Who gets notified about a new cell tower in Canada?">
+<meta property="og:description" content="Try the 30-metre newspaper rule and compare Calgary’s review fees for building or sharing towers.">
+<meta property="og:url" content="https://coolcode.ca/spectrum-explorer/cell-tower-rules/"><meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="tower.svg">
+<link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head><body data-tool-id="spectrum-explorer"><nav><a href="../">← Spectrum Explorer</a> · <a href="#fees">Calgary tower fees</a> · <a href="../annual-spectrum-fees/">Annual spectrum fees</a></nav>
+<main><header><small>Radio infrastructure · Canada</small><h1>Who hears about a new cell tower?</h1>
+<p>Raise a proposed tower from 29 to 30 metres. Under the federal default process the neighbours at 90 metres enter the notice area and the carrier needs a newspaper notice too.</p></header>
+<section id="notice"><small>Federal default consultation · Fictional street</small>
+<h2>Raise the tower</h2>
+<p>Imagine a carrier building a freestanding tower where the federal default public consultation process applies. Check the local protocol for a real site. Municipalities can use different distances and procedures.</p>
+<div id="street" hidden>
+<div class="presets" role="group" aria-label="Example tower height"><button>14 m</button><button>29 m</button><button>30 m</button><button>50 m</button></div>
+<label for="height">Tower height <output id="metres" for="height"></output></label>
+<input type="range" id="height" min="10" max="60" step="1" value="30">
+<div class="scene">
+<svg viewBox="0 0 450 212" aria-hidden="true">
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#28465b"/></pattern>
+<g id="house"><path d="M-15 0v-20L0-33l15 13V0Z" fill="currentColor"/><path d="M-4 0v-13h8V0M-10-18h5v5h-5M5-18h5v5H5" fill="#0c263a"/></g>
+</defs>
+<rect width="450" height="212" fill="url(#grid)"/>
+<rect id="zone" x="60" y="6" height="154" fill="#12655e" opacity=".72"/>
+<path d="M8 160H440" stroke="#c4dbed" stroke-width="2"/>
+<g id="mast" stroke="#ffcc72" fill="none" stroke-width="3" vector-effect="non-scaling-stroke">
+<path d="M20 160L40 50l20 110M40 50V40M24 140l28-25-21-20 15-15-11-9M56 140l-28-25 21-20-15-15 11-9M28 54h24"/>
+<path d="M27 45v19M53 45v19" stroke-width="6"/>
+</g>
+<path d="M60 158v11" stroke="white"/>
+<g id="homes">
+<g transform="translate(140 160)"><use href="#house"/><text y="23">40 m</text><text y="43"></text></g>
+<g transform="translate(240 160)"><use href="#house"/><text y="23">90 m</text><text y="43"></text></g>
+<g transform="translate(360 160)"><use href="#house"/><text y="23">150 m</text><text y="43"></text></g>
+</g><path id="edge" stroke="#75f5d4" stroke-width="2" stroke-dasharray="5 4"/>
+</svg>
+<div aria-live="polite" aria-atomic="true"><strong id="radius"></strong><p id="homesText"></p><p id="paper"></p></div>
+</div>
+</div>
+<p>Measure the tower from the lowest ground at its base to the highest point, including the foundation. Multiply that height by three. Measure this minimum notice distance outward from the farthest support edge, including any guy anchors. The drawing places each recipient at a single point along one street. The rule extends in every direction and says nothing about signal coverage.</p>
+<p>At 30 m the minimum distance is 90 m. Notices go by mail or hand delivery to affected local recipients, including businesses and public institutions. From 30 m upward the default process adds a local newspaper notice. Where there is no local paper, use another effective public notice method.</p>
+<details><summary>Can a carrier avoid consultation by staying under 15 m?</summary>
+<p>The federal short-tower exclusion is unavailable to telecom carriers, broadcasters and third-party tower owners proposing new towers. A private amateur operator may qualify below 15 m, subject to the circumstances. Other obligations still apply.</p>
+<p>Sharing can change the analysis. One exclusion for modifying an existing antenna system looks at cumulative growth above its original height. For example, a 40 m tower already raised to 48 m has only 2 m left before it exceeds 25% growth. Other conditions apply, including timing, tower type and replacement restrictions. Check section 6.</p></details>
+<p><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/learn-more/key-documents/procedures/client-procedures-circulars-cpc/cpc-2-0-03-radiocommunication-and-broadcasting-antenna-systems">ISED antenna procedures, sections 4, 6 and 7</a></p>
+</section>
+<section id="fees"><small>Separate local example · Calgary · Canadian dollars</small>
+<h2>How much does a carrier pay for a tower review?</h2>
+<p>Calgary lists $3,103 for a new cell tower application and $118 for placing equipment on an existing site in its co-location category. That is a $2,985 difference for one application. Calgary has its own siting protocol. The federal street example above does not calculate Calgary notices.</p>
+<div id="portfolio" hidden>
+<label for="shared">Out of 10 applications, how many share existing sites?</label>
+<input id="shared" type="range" min="0" max="10" step="1" value="5">
+<div class="receipt" aria-live="polite" aria-atomic="true"><div id="sites" aria-hidden="true"></div>
+<p id="mix"></p><strong id="total"></strong><p id="difference"></p></div></div>
+<p><a id="share" hidden>Link to both examples</a></p>
+<table><caption>City application schedule reviewed 6 December 2026</caption>
+<thead><tr><th>Example</th><th>Fee</th></tr></thead><tbody>
+<tr><td>A · New cell tower</td><td>$3,103</td></tr>
+<tr><td>B · Rooftop or pole mount</td><td>$776</td></tr>
+<tr><td>C · Co-location</td><td>$118</td></tr>
+<tr><td>D · Small cell</td><td>$118</td></tr>
+<tr><td>Amateur tower</td><td>$295</td></tr></tbody></table>
+<p>Ten new applications total $31,030. Ten qualifying shared applications total $1,180. This assumes one listed fee per application. Site rent, construction, equipment, other permits and spectrum costs are separate. Confirm the category with the city. A major height increase can put an existing site in Type A.</p>
+<p>The city gives its position on the proposal. Federal authorities decide whether to authorize the installation. Using city property also involves separate arrangements.</p>
+<p><a href="https://www.calgary.ca/development/permits/antennas.html">City fees, siting protocol and review process</a> · <a href="https://www.calgary.ca/for-business/licences/telecommunication-antenna-property.html">City property licensing</a></p>
+<p id="review" hidden>These are saved 2026 examples. Check the city schedule and federal rules for changes.</p>
+</section>
+<footer>Sources reviewed 6 December 2026. The sliders run locally. Comparison links include height and site count. <a href="../3500-mhz-auction/">Explore 5G auction prices</a></footer></main></body></html>

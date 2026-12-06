@@ -5,8 +5,11 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
+Raise a proposed cell tower to see which neighbours enter the federal default notice area. Compare Calgary application fees for new towers and shared sites.
 Try the annual mobile spectrum fee calculator. Switch from one licence to a larger group to see how affiliated holdings change the price for exactly the same area. Map what carriers paid in the 2021 auction. Select Toronto and Rogers to see the base and assignment charges separately, then select a frequency block to open the allocation chart. Grouped assignment charges stay together. Tap the full spectrum or drag across a range to zoom. The slider steps through even the narrowest allocations. Open a band to compare neighbouring services, then select a region to see how that band ranks there. Try 3,550 MHz to compare terrestrial licence records across its entire allocation band. At 100 MHz, even a count of zero is compatible with FM reception. The map covers one published licence file. Turn Channel Compass toward an operating digital TV station from Halifax, Vancouver or your own coordinates. Compare the physical RF channel, distance and true bearing with your chosen antenna heading. The transmitter table also includes analog assignments. Your coordinates stay in the browser. Use the allocation search and provincial licence counts for other spectrum questions.
 <!-- /coolcode:guide -->
+
+[Explore cell tower notices and Calgary application fees](https://coolcode.ca/spectrum-explorer/cell-tower-rules/). A fixed December 2026 example distinguishes ISED’s default process from the Calgary siting protocol. Recheck CPC-2-0-03 sections 4, 6 and 7 and Calgary’s linked schedule each year. Manual review updates the dated text, model, warning year and tests together. The page flags saved examples after 2026. These rules and prices are independent of the monthly spectrum refresh. Link parameters contain only height and the number of shared applications.
 
 ## Interactive spectrum and allocation directory
 

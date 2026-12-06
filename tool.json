@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Explore Canadian radio bands and licence records. Compare annual mobile spectrum fees and 5G auction prices, find TV transmitters and look up amateur call signs.",
+  "description": "Explore Canadian frequencies, cell tower notices, mobile fees and auction prices. Find TV transmitters and amateur call signs.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
@@ -14,6 +14,7 @@
     "call signs",
     "TV",
     "antenna",
+    "cell tower consultation",
     "RF channel",
     "true bearing",
     "Channel Compass",
@@ -81,6 +82,10 @@
   },
   "use_cases": [
     {
+      "path": "cell-tower-rules/",
+      "title": "Who gets notified about a new cell tower in Canada?"
+    },
+    {
       "path": "annual-spectrum-fees/",
       "title": "How much do Canadian carriers pay in annual spectrum fees?"
     },
@@ -121,7 +126,8 @@
       "channel-compass/",
       "bands/",
       "3500-mhz-auction/",
-      "annual-spectrum-fees/"
+      "annual-spectrum-fees/",
+      "cell-tower-rules/"
     ]
   }
 }

@@ -22,6 +22,26 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_tower(page,root):
+    for width in [320,1200]:
+        page.set_viewport_size({"width":width,"height":850})
+        page.goto(root+'cell-tower-rules/')
+        page.click('button:text-is("29 m")')
+        assert 'Below' in page.inner_text('#paper')
+        assert '90 m' not in page.inner_text('#homesText')
+        page.click('button:text-is("30 m")')
+        assert 'Add a newspaper' in page.inner_text('#paper')
+        assert page.locator("#mast").evaluate("el=>Math.abs(el.getCTM().d*160+el.getCTM().f-el.ownerSVGElement.getCTM().d*160)<0.01")
+        assert '90 m' in page.inner_text('#homesText')
+        assert page.inner_text('#total')=='$16,105'
+        page.locator('#shared').fill('10')
+        page.goto(page.locator('#share').get_attribute('href'))
+        page.reload()
+        page.wait_for_selector('#total')
+        assert page.inner_text('#total')=='$1,180'
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
+
 def check_fees(page, root):
     page.goto(root + "annual-spectrum-fees/")
     page.select_option("#year","2026")
@@ -267,6 +287,7 @@ def main():
                 page.wait_for_selector('#rows tr')
                 assert page.input_value('#freq')=='3455'
                 check_fees(page,root)
+                check_tower(page,root)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published data interaction and mobile layout")
