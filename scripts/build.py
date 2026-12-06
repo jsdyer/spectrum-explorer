@@ -97,6 +97,8 @@ def build(root=ROOT):
             html = re.sub(r'<link\b[^>]*\brel=["\']icon["\'][^>]*>', "", html, flags=re.I)
             links = (f'<link rel="icon" type="image/svg+xml" href="{prefix}cell-tower-rules/tower.svg">'
                      f'<link rel="stylesheet" href="{prefix}identity.css">')
+            if not any(asset in html for asset in ("/assets/tool-metrics.js", "/assets/tool-layout.js", "/assets/tool-finder.js")):
+                links += '<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>'
             if document == stage / "index.html":
                 links += '<link rel="stylesheet" href="./landing.css">'
             document.write_text(html.replace("</head>", links + "</head>", 1), encoding="utf-8")
