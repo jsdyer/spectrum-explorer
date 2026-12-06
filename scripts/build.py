@@ -90,6 +90,16 @@ def build(root=ROOT):
                 ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = match[1]
         ET.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
         (stage / ".nojekyll").touch()
+        # Apply the project mark after generating nested directories and reports.
+        for document in stage.rglob("*.html"):
+            html = document.read_text(encoding="utf-8")
+            prefix = "../" * len(document.parent.relative_to(stage).parts) or "./"
+            html = re.sub(r'<link\b[^>]*\brel=["\']icon["\'][^>]*>', "", html, flags=re.I)
+            links = (f'<link rel="icon" type="image/svg+xml" href="{prefix}cell-tower-rules/tower.svg">'
+                     f'<link rel="stylesheet" href="{prefix}identity.css">')
+            if document == stage / "index.html":
+                links += '<link rel="stylesheet" href="./landing.css">'
+            document.write_text(html.replace("</head>", links + "</head>", 1), encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(stage, output)
