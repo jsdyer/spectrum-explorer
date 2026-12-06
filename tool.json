@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Explore Canadian radio allocations and licence records by frequency and region. Map 3500 MHz auction prices, find TV transmitters and look up amateur call signs.",
+  "description": "Explore Canadian radio bands and licence records. Compare annual mobile spectrum fees and 5G auction prices, find TV transmitters and look up amateur call signs.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
@@ -24,7 +24,9 @@
     "wavelength",
     "5G spectrum auction",
     "3500 MHz",
-    "carrier prices"
+    "carrier prices",
+    "annual spectrum fees",
+    "MHz-pop"
   ],
   "icon": "radio-tower",
   "url": "/spectrum-explorer/",
@@ -33,7 +35,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ISED supplies allocation bands, terrestrial licence-site totals, operating television assignments and historical 2021 spectrum auction results.",
+    "detail": "ISED supplies allocation bands, terrestrial licence-site totals, operating television assignments and historical 2021 spectrum auction results. Annual mobile fee examples use separately reviewed ISED schedules for 2026–27 and 2027–28.",
     "cadence": "Monthly",
     "probes": [
       {
@@ -79,6 +81,10 @@
   },
   "use_cases": [
     {
+      "path": "annual-spectrum-fees/",
+      "title": "How much do Canadian carriers pay in annual spectrum fees?"
+    },
+    {
       "path": "3500-mhz-auction/",
       "title": "What did Canadian carriers pay for 3500 MHz spectrum?"
     },
@@ -114,7 +120,8 @@
       "tv-transmitters/",
       "channel-compass/",
       "bands/",
-      "3500-mhz-auction/"
+      "3500-mhz-auction/",
+      "annual-spectrum-fees/"
     ]
   }
 }

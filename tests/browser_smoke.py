@@ -22,6 +22,29 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_fees(page, root):
+    page.goto(root + "annual-spectrum-fees/")
+    page.select_option("#year","2026")
+    expect(page.locator("#amount")).to_have_text("$57,500")
+    for width in [320,1200]:
+        page.set_viewport_size({"width":width,"height":800})
+        page.get_by_role("button",name="All three tiers").click()
+        expect(page.locator("#amount")).to_have_text("$111,666.70")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.get_by_role("button",name="Tiny market").click()
+        expect(page.locator("#amount")).to_have_text("$250")
+    page.select_option("#year","2027")
+    expect(page.locator("#amount")).to_have_text("$257")
+    page.fill("#other","-1")
+    expect(page.locator("#error")).to_be_visible()
+    expect(page.locator("#results")).to_be_hidden()
+    page.get_by_role("button",name="Larger group").click()
+    expect(page.locator("#amount")).to_have_text("$59,110")
+    page.locator("nav a[href='../3500-mhz-auction/']").click()
+    page.get_by_role("link",name="What do carriers pay each year?").click()
+    expect(page.locator("#amount")).to_be_visible()
+
+
 def check_frequency_links(page, root_url):
     bands = json.loads((ROOT / "dist/data/bands.json").read_text())
     for query, expected in [
@@ -243,6 +266,7 @@ def main():
                 page.locator('#blocks a').first.click()
                 page.wait_for_selector('#rows tr')
                 assert page.input_value('#freq')=='3455'
+                check_fees(page,root)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published data interaction and mobile layout")

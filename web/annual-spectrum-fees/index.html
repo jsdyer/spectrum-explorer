@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much do Canadian carriers pay in annual spectrum fees?</title>
+<meta name="description" content="Try Canada’s 2026–27 and 2027–28 mobile spectrum licence fees. See why the same 20 MHz can cost $5,000 or $57,500 a year, and how auction prices differ.">
+<link rel="canonical" href="https://coolcode.ca/spectrum-explorer/annual-spectrum-fees/">
+<link rel="stylesheet" href="./fees.css"><script type="module" src="./fees.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head><body data-tool-id="spectrum-explorer"><main>
+<nav><a href="../">← Spectrum Explorer</a> · <a href="../3500-mhz-auction/">2021 auction map</a> · <a href="#sources">Sources</a></nav>
+<header><p class="label">Canada / Commercial mobile spectrum</p>
+<h1>What does a carrier pay each year for spectrum?</h1>
+<p>Take a 20 MHz licence covering 500,000 people. In 2026–27 it could cost <b>$5,000</b> a year on its own or <b>$57,500</b> if the carrier and its affiliates hold enough other spectrum. The local signal can stay exactly the same.</p></header>
+<p>Try the first three examples. Only the group’s other holdings change. These are fictional full-year estimates in Canadian dollars for <a href="#scope">eligible licences</a>.</p>
+<p id="expired" hidden>These are historical rates. Check ISED’s fee schedule below for newer years.</p>
+<noscript>Enable JavaScript to change the examples. The worked comparison and official schedules are below.</noscript>
+<section id="controls" hidden aria-label="Licence fee calculator">
+<div class="buttons"><button data-example="20,500000,0">One licence</button><button data-example="20,500000,1790">Larger group</button><button data-example="20,500000,2690">All three tiers</button><button data-example="5,1000,0">Tiny market</button></div>
+<div class="inputs">
+<label>Licence year<select id="year"><option value="2026">Apr 2026 – Mar 2027</option><option value="2027">Apr 2027 – Mar 2028</option></select></label>
+<label>Bandwidth (MHz)<input id="mhz" type="number" required min="1" max="1000" value="20"></label>
+<label>People in licence area<input id="people" type="number" required min="1" max="50000000" value="500000"></label>
+<label>Other millions of MHz-pop<input id="other" type="number" required min="0" max="100000" value="1790" aria-description="Include other eligible licences held by the carrier and its affiliates."></label>
+</div>
+<p role="alert" id="error" hidden>Use whole numbers from 1 to 1,000 MHz, 1 to 50 million people and 0 to 100,000 million other MHz-pop.</p>
+<div id="results" hidden>
+<section class="bill" aria-live="polite" aria-atomic="true">
+<div class="pair"><div>This licence in your group<b id="amount"></b></div><div>If this were the only licence<b id="alone"></b></div></div>
+<strong id="difference"></strong><p id="math"></p>
+</section>
+<p id="units">Enter other eligible holdings in <b>millions of MHz-pop</b>. Multiply MHz by the area’s 2021 census population for each other licence, include affiliates, then add them up and divide by a million. Everyone in the area counts, even people who never subscribe.</p>
+<h2>How is the group rate calculated?</h2>
+<p id="total"></p>
+<p>Only the slice above each threshold gets the next price. The bars show each slice’s share of the dollars used to calculate the group rate.</p>
+<ol id="tiers"><li>First 900 million<small></small><span></span><strong></strong><div><i></i></div></li>
+<li>Next 900 million<small></small><span></span><strong></strong><div><i></i></div></li>
+<li>Above 1.8 billion<small></small><span></span><strong></strong><div><i></i></div></li></ol>
+<p id="blend"></p>
+</div></section>
+<h2>How does the same licence reach $57,500?</h2>
+<p>In the larger group example, the local licence accounts for 10 million MHz-pop. Other holdings bring the group to 1.8 billion. In 2026–27 the first half contributes $450,000 and the second contributes $9.9 million. Divide their sum by 1.8 billion to get $0.00575 per MHz-pop. Multiply by the local 10 million to get $57,500.</p>
+<h2 id="scope">Does a carrier pay this again after an auction?</h2>
+<p>It depends on the band and licence terms. For 3500 MHz the order covers only non-auctioned licences. You can <a href="../3500-mhz-auction/">map the actual 2021 winning prices</a>, but adding this estimate to those bids would give a misleading total.</p>
+<p>The order also lists cellular, AWS-1, AWS-4 and PCS blocks A–F, plus non-auctioned licences in specified broadband, PCS G and wireless communication bands. Check the exact frequencies in the order. Broadcast licences have separate rules.</p>
+<h2>Two details that can change the bill</h2>
+<p><b>A small market still has a floor.</b> Five MHz across 1,000 people at the first 2026–27 rate works out to $2.50. The minimum brings that licence to $250. In 2027–28 the minimum rises to $257.</p>
+<p><b>The issue month counts.</b> For a new licence partway through the year, even a fraction of a month counts. A licence issued on March 31 and ending that day can still cost one twelfth of the annual amount.</p>
+<h2 id="sources">What the estimate covers</h2>
+<p>ISED measures group holdings on June 15 or the next business day. This model assumes one group with a fixed set of eligible holdings and a full April–March year. It rounds the blended rate to eight decimal places and shows fees to cents. It leaves out partial years and special ownership attribution. Your entries stay in the browser.</p>
+<p>Reviewed 6 December 2026. These two dated schedules are maintained separately from the monthly transmitter data. Check for adjustments before using a figure.</p>
+<ul><li><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/learn-more/key-documents/spectrum-and-telecommunications-fees">ISED annual rates and minimum fees</a> · see commercial mobile services below 10 GHz</li>
+<li><a href="https://www.ised-isde.canada.ca/site/spectrum-management-telecommunications/en/licences-and-certificates/notice-no-spb-004-25-fee-order-spectrum-licences-used-provide-commercial-mobile-services-below-10">Fee order SPB-004-25</a> · bands, affiliates and partial months</li>
+<li><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/learn-more/key-documents/procedures/client-procedures-circulars-cpc/cpc-2-1-32-spectrum-licence-fees-certain-spectrum-licences-used-provide-commercial-mobile-services">Calculation guide CPC-2-1-32</a> · worked examples and precision</li></ul>
+<footer><a href="../">Explore Canadian frequency bands</a> · <a href="https://coolcode.ca/">CoolCode</a></footer>
+</main></body></html>

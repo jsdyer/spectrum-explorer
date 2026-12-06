@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6ef;color:#142b38;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:62rem;margin:auto;padding:clamp(.85rem,4vw,2.8rem);overflow-wrap:anywhere}
+header{border-top:4px solid #11746b;margin-top:1.6rem}
+.label{font:bold .85rem/1.4 monospace;color:#12665f;text-transform:uppercase;letter-spacing:.09em}
+h1,h2{line-height:1.12;letter-spacing:-.035em}
+h1{font-size:clamp(2rem,5.5vw,3.7rem);max-width:23ch;margin:.3em 0}
+h2{margin:1.65em 0 .5em}
+p{max-width:76ch}
+header p:last-child{font-size:1.15rem}
+a{color:#075d73;text-underline-offset:.18em}
+button,input,select{color:inherit;font:inherit;background:white;border:1px solid #718683;border-radius:.45rem;min-height:44px;padding:.42rem .64rem}
+button{cursor:pointer;font-weight:650}
+button[aria-pressed=true]{color:white;background:#095e58;border-color:#095e58;box-shadow:inset 0 -4px #65e1ba}
+button:hover{border-color:#122533;text-decoration:underline}
+:focus-visible{outline:3px solid #ac4200;outline-offset:3px}
+.buttons{display:flex;gap:.6rem;flex-wrap:wrap}
+.inputs,.pair,#tiers{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.inputs{margin-top:1rem}
+label{font-weight:650}
+input,select{display:block;margin-top:.3rem;width:100%;font-weight:400}
+#units,.bill p,small{font-size:.92rem}
+#error,#expired{color:#902f11}
+.bill{padding:clamp(1rem,3vw,2rem);background:#122b3a;color:white;border-radius:.9rem}
+.pair b{display:block;font-size:clamp(1.75rem,4.5vw,3rem);font-variant-numeric:tabular-nums;line-height:1.2;margin:.3rem 0 1rem}
+#amount{color:#83efd0}
+.bill p{margin-bottom:0}
+#tiers{list-style:none;padding:0}
+#tiers li{background:white;border:1px solid #c4d0ca;border-radius:.6rem;padding:1rem;font-weight:700}
+#tiers small,#tiers span{display:block;font-weight:400}
+#tiers span{margin-top:1rem}
+#tiers strong{font-size:1.35rem}
+#tiers div{background:#e3e7e5;margin-top:.5rem}
+i{display:block;height:.7rem;background:#10766d}
+footer{border-top:1px solid #abbab6;margin-top:2rem;padding-top:1rem}
