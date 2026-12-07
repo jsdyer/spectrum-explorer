@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Explore Canadian frequencies, cell tower notices, mobile fees and auction prices. Find TV transmitters and amateur call signs.",
+  "description": "Explore Canadian radio frequencies, compare regional transmitter counts and map sites in Spectrum Atlas. Check tower notices, auctions, TV and amateur radio.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
@@ -27,7 +27,9 @@
     "3500 MHz",
     "carrier prices",
     "annual spectrum fees",
-    "MHz-pop"
+    "MHz-pop",
+    "Spectrum Atlas",
+    "transmitter map"
   ],
   "icon": "radio-tower",
   "url": "/spectrum-explorer/",

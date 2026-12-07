@@ -56,3 +56,15 @@
 body:has(.dial) .hero{padding-block:1rem}
 body:has(.dial) h1{font-size:clamp(2rem,5vw,3.9rem)}
 @media(max-width:540px){.dial .examples button{font-size:.8rem}.dial .examples strong{width:100%}}
+
+#sites,#regional-map{scroll-margin-top:5rem}
+.regional:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:.4rem 2rem;border-top:4px solid #0a7468;overflow-wrap:anywhere}
+.regional>div{min-width:0}
+.regional>.quiet{grid-column:1/-1;margin-bottom:0}
+.regional .kicker{margin:0;color:#075e6d;font-weight:750}
+.regional select{width:100%;max-width:26rem;display:block}
+.regional .share-track{height:.65rem;background:#d7e7e7;border-radius:1rem;overflow:hidden}
+#atlas-fill{display:block;height:100%;background:#087766}
+.atlas-links{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+#atlas-open{display:inline-block;padding:.65rem .9rem;color:white;background:#075e6d;border-radius:.35rem;font-weight:700}
+@media(max-width:44rem){.regional:not([hidden]){grid-template-columns:minmax(0,1fr)}}

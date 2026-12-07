@@ -27,3 +27,11 @@ import {atlasURL} from '../web/model.mjs';
 test('Atlas receives exact fractional kHz edges and the public province only',()=>{
   assert.equal(atlasURL('NS',{low:8.3,high:9}), 'https://coolcode.ca/spectrumatlas/?province=NS&lowKHz=8.3&highKHz=9');
 });
+
+import {cityAtlasURL,cityExamples} from '../web/model.mjs';
+test('Every province and territory has a public city preset with the same exact band',()=>{
+  assert.equal(Object.keys(cityExamples).length,13);
+  const u=new URL(cityAtlasURL('NS',{low:8.3,high:9}));
+  assert.equal(u.hash,'#compare');
+  assert.deepEqual(Object.fromEntries(u.searchParams),{province:'NS',lowKHz:'8.3',highKHz:'9',city:'halifax',km:'25'});
+});

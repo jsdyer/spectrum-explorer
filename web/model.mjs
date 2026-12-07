@@ -46,3 +46,19 @@ export function atlasURL(province,band) {
   const query=new URLSearchParams({province,lowKHz:band.low,highKHz:band.high});
   return 'https://coolcode.ca/spectrumatlas/?'+query;
 }
+
+// Public city presets in Spectrum Atlas. No visitor location is needed.
+export const cityExamples = {
+  BC:['langley','Langley'], NS:['halifax','Halifax'], AB:['ab','Edmonton'],
+  MB:['mb','Winnipeg'], NB:['nb','Fredericton'], NL:['nl','St. John’s'],
+  NT:['nt','Yellowknife'], NU:['nu','Iqaluit'], ON:['on','Toronto'],
+  PE:['pe','Charlottetown'], QC:['qc','Montréal'], SK:['sk','Regina'], YT:['yt','Whitehorse']
+};
+
+export function cityAtlasURL(province,band) {
+  const url=new URL(atlasURL(province,band));
+  url.searchParams.set('city',cityExamples[province][0]);
+  url.searchParams.set('km','25');
+  url.hash='compare';
+  return url.href;
+}
