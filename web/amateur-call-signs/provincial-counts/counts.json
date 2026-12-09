@@ -1,15 +1,15 @@
 {
-  "checked": "2026-12-03",
-  "total": 92336,
+  "checked": "2026-12-09",
+  "total": 92345,
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8900,
+      "individual": 8902,
       "club": 296
     },
     {
       "area": "British Columbia",
-      "individual": 21955,
+      "individual": 21958,
       "club": 813
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "area": "New Brunswick",
-      "individual": 1808,
+      "individual": 1807,
       "club": 186
     },
     {
@@ -34,7 +34,7 @@
     },
     {
       "area": "Nova Scotia",
-      "individual": 2815,
+      "individual": 2817,
       "club": 164
     },
     {
@@ -44,7 +44,7 @@
     },
     {
       "area": "Ontario",
-      "individual": 25495,
+      "individual": 25499,
       "club": 878
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "area": "Quebec",
-      "individual": 20103,
+      "individual": 20102,
       "club": 501
     },
     {
