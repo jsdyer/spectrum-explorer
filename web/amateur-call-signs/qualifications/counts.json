@@ -1,50 +1,50 @@
 {
-  "checked": "2026-12-09",
+  "checked": "2026-12-16",
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8902,
-      "a": 4091,
-      "b": 555,
+      "individual": 8913,
+      "a": 4092,
+      "b": 556,
       "c": 1823,
-      "d": 2869,
-      "e": 4811
+      "d": 2870,
+      "e": 4821
     },
     {
       "area": "British Columbia",
-      "individual": 21958,
-      "a": 9016,
+      "individual": 21966,
+      "a": 9014,
       "b": 1606,
       "c": 4280,
       "d": 6307,
-      "e": 12942
+      "e": 12952
     },
     {
       "area": "Manitoba",
-      "individual": 2406,
-      "a": 1229,
+      "individual": 2409,
+      "a": 1230,
       "b": 195,
       "c": 599,
       "d": 760,
-      "e": 1177
+      "e": 1179
     },
     {
       "area": "New Brunswick",
-      "individual": 1807,
+      "individual": 1808,
       "a": 831,
       "b": 240,
       "c": 440,
       "d": 637,
-      "e": 976
+      "e": 977
     },
     {
       "area": "Newfoundland and Labrador",
-      "individual": 1457,
+      "individual": 1456,
       "a": 662,
       "b": 206,
       "c": 458,
       "d": 547,
-      "e": 795
+      "e": 794
     },
     {
       "area": "Northwest Territories",
@@ -57,30 +57,30 @@
     },
     {
       "area": "Nova Scotia",
-      "individual": 2817,
-      "a": 1530,
+      "individual": 2818,
+      "a": 1531,
       "b": 372,
-      "c": 1043,
-      "d": 1246,
+      "c": 1044,
+      "d": 1247,
       "e": 1287
     },
     {
       "area": "Nunavut",
-      "individual": 40,
+      "individual": 41,
       "a": 26,
       "b": 4,
       "c": 18,
       "d": 21,
-      "e": 14
+      "e": 15
     },
     {
       "area": "Ontario",
-      "individual": 25499,
-      "a": 12953,
-      "b": 2737,
-      "c": 8116,
-      "d": 10473,
-      "e": 12546
+      "individual": 25526,
+      "a": 12959,
+      "b": 2736,
+      "c": 8115,
+      "d": 10474,
+      "e": 12567
     },
     {
       "area": "Prince Edward Island",
@@ -93,30 +93,30 @@
     },
     {
       "area": "Quebec",
-      "individual": 20102,
-      "a": 9020,
-      "b": 1466,
+      "individual": 20107,
+      "a": 9021,
+      "b": 1467,
       "c": 4157,
-      "d": 6065,
-      "e": 11082
+      "d": 6067,
+      "e": 11086
     },
     {
       "area": "Saskatchewan",
-      "individual": 1791,
+      "individual": 1793,
       "a": 968,
       "b": 158,
       "c": 534,
-      "d": 716,
-      "e": 823
+      "d": 718,
+      "e": 825
     },
     {
       "area": "Yukon",
-      "individual": 211,
+      "individual": 210,
       "a": 87,
       "b": 19,
       "c": 36,
       "d": 82,
-      "e": 124
+      "e": 123
     },
     {
       "area": "Province or territory unavailable",
