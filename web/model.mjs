@@ -13,9 +13,28 @@ export function locate(bands,value,unit) {
   const n=frequencyKHz(value,unit);
   return Number.isFinite(n)?bands.findIndex(b=>b.low<=n && n<b.high):-1;
 }
+// Search windows in kHz. AM and FM are broadcast uses, while a wave
+// range can also include non-broadcast allocations. Never trim the actual
+// allocation or the counts when only part of it overlaps a search window.
+const radioRanges=[
+  {names:['am','am radio','am broadcast','am broadcasting','medium wave','mediumwave'],
+    low:525,high:1705,example:600,broadcast:true,label:'AM broadcasting'},
+  {names:['fm','fm radio','fm broadcast','fm broadcasting'],
+    low:88000,high:108000,example:100000,broadcast:true,label:'FM radio · 88.1–107.9 MHz channel centres'},
+  {names:['shortwave','short wave','shortwave radio','short wave radio','hf'],
+    low:3000,high:30000,example:6000,label:'Shortwave · 3–30 MHz, all services'},
+  {names:['longwave','long wave','longwave radio','long wave radio','lf'],
+    low:30,high:300,example:150,label:'Longwave · 30–300 kHz, all services'}
+];
+export function radioRange(term){
+  const name=term.trim().toLowerCase().replace(/[\s-]+/g,' ');
+  return radioRanges.find(range=>range.names.includes(name));
+}
 export function matching(bands,term) {
   const q=term.trim().toLowerCase();
-  if (/^(am|am radio|medium wave|mediumwave)$/.test(q)) return bands.map((b,i)=>[b,i]).filter(([b])=>b.low<1705&&b.high>525&&/BROADCASTING/i.test(b.services)).map(([,i])=>i);
+  const range=radioRange(q);
+  if(range)return bands.flatMap((b,i)=>
+    b.low<range.high && b.high>range.low && (!range.broadcast || /BROADCASTING/i.test(b.services)) ? [i] : []);
   return bands.map((b,i)=>[b,i]).filter(([b])=>(b.services+' '+b.label).toLowerCase().includes(q)).map(([,i])=>i);
 }
 export const sourceLabels={terrestrial:'Terrestrial spectrum sites',broadcast:'Broadcasting (AM, FM, TV)',fixed:'Fixed radio',landmobile:'Land mobile',aero:'Aeronautical',maritime:'Maritime',satellite:'Satellite earth stations'};

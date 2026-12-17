@@ -47,3 +47,17 @@ test('AM has broadcast records even when the terrestrial file has none',()=>{
   assert.equal(chooseSource(band,'terrestrial'),'terrestrial');
   assert.equal(atlasURL('NS',band,'broadcast'),'https://coolcode.ca/spectrumatlas/?province=NS&lowKHz=535&highKHz=1605&kind=broadcast');
 });
+
+test('Radio searches match whole overlapping allocations, not arbitrary modulation substrings',()=>{
+  const bands=[
+    [10,30,'FIXED'],[30,100,'MOBILE'],[100,400,'FIXED'],[525,535,'BROADCASTING'],
+    [535,1605,'BROADCASTING'],[1605,1705,'BROADCASTING'],[1705,3000,'FIXED'],
+    [3000,6000,'FIXED'],[6000,7000,'BROADCASTING'],[7000,30000,'AMATEUR'],
+    [30000,76000,'BROADCASTING'],[76000,108000,'BROADCASTING'],[108000,150000,'BROADCASTING']
+  ].map(([low,high,services])=>({low,high,services}));
+  assert.deepEqual(matching(bands,' AM   Radio '),[3,4,5]);
+  assert.deepEqual(matching(bands,'fm radio'),[11]);
+  assert.deepEqual(matching(bands,'short-wave'),[7,8,9]);
+  assert.deepEqual(matching(bands,'Longwave radio'),[1,2]);
+  assert.deepEqual(matching(bands,'amateur'),[9]);
+});

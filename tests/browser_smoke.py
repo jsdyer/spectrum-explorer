@@ -277,6 +277,41 @@ def check_channel_compass(page, root_url):
     expect(page.locator("#ac-status")).to_contain_text(re.compile("unavailable|could not|failed|unable", re.I))
 
 
+def check_radio_search(page,root_url):
+    bands=json.loads((ROOT/"dist/data/bands.json").read_text())
+    counts=json.loads((ROOT/"dist/data/authorizations.json").read_text())["sources"]["broadcast"]["bands"]
+    def check_broadcast(khz):
+        i=next(i for i,b in enumerate(bands) if b["low"]<=khz<b["high"])
+        total=sum(row[0] for row in counts[i].values())
+        assert total>0
+        expect(page.locator("#tx")).to_have_text(f"{total:,} records")
+        expect(page.locator("#atlas-open")).to_have_attribute("href",re.compile(r"kind=broadcast"))
+    for width in (360,1280):
+        page.set_viewport_size({"width":width,"height":800})
+        page.goto(root_url)
+        page.wait_for_selector('#rows tr')
+        page.fill('#query','AM radio')
+        expect(page.locator("#freq")).to_have_value("600")
+        expect(page.locator("#unit")).to_have_value("kHz")
+        expect(page.locator("#wavelength")).to_contain_text("499.65 m")
+        check_broadcast(600)
+        page.select_option('#record-source','terrestrial')
+        expect(page.locator("#tx")).to_have_text("0 records")
+        page.locator('#follow button').click()
+        check_broadcast(600)
+        page.select_option('#record-source','terrestrial')
+        page.click('[data-mhz="0.6"]')
+        check_broadcast(600)
+        page.fill('#query','FM radio')
+        expect(page.locator("#freq")).to_have_value("100")
+        check_broadcast(100000)
+        for query in ('shortwave','longwave'):
+            page.fill('#query',query)
+            assert page.locator('#bands option').count()>1
+            expect(page.locator("#notice")).to_contain_text("all services")
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -290,6 +325,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_radio_search(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_radio(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_spectrum(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_frequency_links(page, f"http://127.0.0.1:{server.server_port}/example-tool/")

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=services"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=radio-search"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/spectrum-explorer/">
 <link rel="stylesheet" href="./receiver.css"></head><body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to explorer</a><header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Source &amp; guide</a></nav><div class="hero"><div><p class="over">Canada · ISED frequency allocations</p><h1>{{TITLE}}</h1>
 <p class="intro">Enter a frequency to see its wavelength and which services share the band.</p></div>
@@ -10,8 +10,8 @@
 
 <label>Frequency<input id="freq" type="number" step="any" min="0" value="3550" inputmode="decimal"></label><label>Unit<select id="unit"><option>kHz</option><option selected>MHz</option><option>GHz</option></select></label><button id="find">Find band</button></div><div class="buttons examples" id="example-frequency" hidden><button data-mhz="145.8">ISS · 145.8 MHz</button>
 <button data-mhz="14.2">HF · 14.2 MHz</button>
-<button data-mhz="52">Amateur · 52 MHz</button><button data-mhz="0.6">AM · 600 kHz</button><button data-mhz="100">FM · 100 MHz</button><button data-mhz="3550">Mobile · 3550 MHz</button><button data-mhz="0.02">Time signals · 20 kHz</button><button data-mhz="1420">Radio astronomy · 1.42 GHz</button></div>
-<div id="service-search"><label class="grow">Search allocated services<input id="query" type="search" placeholder="Try amateur or satellite"></label><label class="grow">Browse matching bands<select id="bands"></select></label>
+<button data-mhz="52">Amateur · 52 MHz</button><button data-radio="am" data-mhz="0.6">AM · 600 kHz</button><button data-radio="fm" data-mhz="100">FM · 100 MHz</button><button data-mhz="3550">Mobile · 3550 MHz</button><button data-mhz="0.02">Time signals · 20 kHz</button><button data-mhz="1420">Radio astronomy · 1.42 GHz</button></div>
+<div id="service-search"><label class="grow">Search services or radio bands<input id="query" type="search" placeholder="AM, FM, shortwave, longwave or amateur"></label><label class="grow">Browse matching bands<select id="bands"></select></label>
 <label>Source for counts and maps<select id="record-source"></select></label><label class="with-records"><input type="checkbox" id="record-filter"> Only bands with mapped transmitter records</label>
 </div><p id="notice" role="status"></p>
 <div class="reading"><p id="reading" aria-live="polite"></p><a id="share" hidden>Link to this frequency</a></div>
