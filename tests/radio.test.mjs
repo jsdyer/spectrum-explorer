@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {morse, selectRows, validRange, dateOK} from '../web/amateur-call-signs/radio.mjs';
+import {receiverReadout, locate} from '../web/model.mjs';
+const read=path=>JSON.parse(readFileSync(new URL('../web/'+path,import.meta.url)));
+const data=read('amateur-call-signs/records.json'),bands=read('data/bands.json');
+test('ITU timing, default 12 wpm, and Surrey call',()=>{
+  assert.deepEqual(morse('VE7SAR').letters.map(x=>x.marks),['...-','.','--...','...','.-','.-.']);
+  assert.deepEqual(morse('ET').tones.map(t=>Math.round(t.at*1000)),[0,400]);
+  assert.deepEqual(morse('ET').tones.map(t=>Math.round(t.duration*1000)),[100,300]);
+  for(const speed of [6,12,18])assert.ok(Math.abs(morse('PARIS',speed).duration+7*1.2/speed-60/speed)<1e-9);
+  for(const call of ['','HELLO WORLD','VE7<','a','...-'])assert.equal(morse(call),null);
+  assert.equal(morse('VE7SAR',0),null);
+});
+test('published assignments support Surrey example and event ranges use both endpoints',()=>{
+  const result=selectRows(data.rows,'ve7sar','Sponsored club','');
+  assert.equal(result[0][0],'VE7SAR');
+  assert.equal(result[0][4],'BC');
+  assert.match(result[0][3],/surrey/i);
+  const r=['VF1','Special event','Fête','','','2025-12-28','2026-01-02'];
+  const bad=[...r.slice(0,5),r[6],r[5]];
+  assert.equal(validRange(bad),false);
+  for(const d of ['2025-12-28','2026-01-01','2026-01-02'])assert.deepEqual(selectRows([bad,r],'fete','Special event',d),[r]);
+  assert.equal(selectRows([r],'','Special event','2026-01-03').length,0);
+  assert.equal(selectRows([bad],'VF1','','').length,1);
+  assert.equal(dateOK('2026-02-29'),false);
+  assert.equal(dateOK('2024-02-29'),true);
+});
+test('dial is linear within each allocation and observes half-open boundaries',()=>{
+  const b=bands[locate(bands,'145.8','MHz')];
+  const readout=receiverReadout(b,145800);
+  assert.equal(readout.position,90);
+  assert.equal(readout.low,'144 MHz');assert.equal(readout.high,'146 MHz');
+  assert.equal(readout.wavelength,'λ ≈ 2.056 m');
+  assert.match(readout.services,/AMATEUR-SATELLITE/);
+  assert.equal(receiverReadout(b,b.high),null);
+  assert.equal(receiverReadout(bands[0],0).wavelength,'');
+  for(const band of bands)assert.equal(receiverReadout(band,band.low).position,0);
+});

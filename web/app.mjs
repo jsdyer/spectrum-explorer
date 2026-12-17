@@ -1,5 +1,6 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
 import {frequencyKHz,toMHz,locate,matching,counts,bandPath,atlasURL,cityAtlasURL,cityExamples} from './model.mjs?v=regional';
+import {tune} from './receiver.mjs';
 import {spectrum} from './spectrum.mjs';
 let display,focusBand=true;
 const regions={BC:'British Columbia',NS:'Nova Scotia',AB:'Alberta',SK:'Saskatchewan',MB:'Manitoba',ON:'Ontario',QC:'Québec',NB:'New Brunswick',PE:'Prince Edward Island',NL:'Newfoundland and Labrador',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
@@ -76,9 +77,10 @@ function mapSelection(rows,metric){
   });map.replaceChildren(...features);info();
 }
 function populate(){
+  $('notice').classList.remove('problem');
   const found=matching(data,$('query').value).filter(n=>!$('record-filter').checked||hasRecords(data[n]));select('bands',found.map(n=>[String(n),data[n].label]));
-  if(!found.length){$('notice').textContent='No bands match these filters. The last selected band is displayed below.';return;}
-  $('notice').textContent=num(found.length)+' matching bands';
+  if(!found.length){$('notice').classList.add('problem');$('notice').textContent='No bands match these filters. The last selected band is displayed below.';return;}
+  $('notice').textContent=($('query').value.trim()||$('record-filter').checked) ? num(found.length)+' matching bands' : '';
   if(!found.includes(i))selectBandStart(found[0]);
   $('bands').value=i;draw();
 }
@@ -94,6 +96,7 @@ function draw(){
   const b=data[i];$('band').textContent=b.label;$('services').replaceChildren(...b.services.split(';').map(s=>el('li',s.trim())));
   const metric=Number($('scale').value),rows=counts(b,regions,metric);
   const total=rows.reduce((a,r)=>a+r[1],0);
+  tune(b,selectedKHz,total);
   $('selection-count').textContent=num(total)+' terrestrial transmitter rows across the whole selected band. '+(total?'Open the allocation for regional counts.':'Other services may still use this band.');
   const mhz=toMHz(selectedKHz);
   $('reading').textContent=mhz+' MHz falls in the '+b.label+' band.';
@@ -118,7 +121,7 @@ function draw(){
 }
 function findBand(){
   const n=locate(data,$('freq').value,$('unit').value);
-  if(n<0){$('notice').textContent='Enter a frequency from 0 kHz up to, but excluding, '+frequencyFormat.format(data.at(-1).high/1e6)+' GHz. The previous results are unchanged.';return;}
+  if(n<0){$('notice').classList.add('problem');$('notice').textContent='Enter a frequency from 0 kHz up to, but excluding, '+frequencyFormat.format(data.at(-1).high/1e6)+' GHz. The previous results are unchanged.';return;}
   focusBand=true;i=n;selectedKHz=frequencyKHz($('freq').value,$('unit').value);
   $('query').value='';$('record-filter').checked=false;populate();
 }
@@ -130,16 +133,16 @@ async function start(){
    $('query').value='';$('record-filter').checked=false;populate();
  });
  $('spectrum').hidden=false;
- $('status').textContent=s.table+' allocation table · '+num(s.count)+' bands · Site extract '+s.edition+' · Retrieved '+s.retrieved;
+ $('status').textContent=s.table+' allocation table · '+num(s.count)+' bands · Site extract '+s.edition+' · Checked '+s.retrieved+' UTC';
  if (s.table_url) $('allocation-file').href=s.table_url;
- $('skips').textContent='The import counted '+num(s.assignment_count)+' transmitter rows. Exclusions by reason: '+Object.entries(s.skipped).map(([k,v])=>k+' ('+num(v)+')').join(', ')+'. Coordinate counts use distinct published pairs within each band and province or territory.';
+ $('skips').textContent='The import counted '+num(s.assignment_count)+' transmitter rows. '+(s.recovered_width?num(s.recovered_width)+' of these had extra quotation marks in location or antenna text. Each recovered row had 61 fields and passed the checks on key values. ':'')+'Excluded rows by reason · '+Object.entries(s.skipped).map(([k,v])=>k+' ('+num(v)+')').join(', ')+'. Coordinate counts use distinct published pairs within each band and province or territory.';
  $('coverage').textContent='This edition of ISED’s terrestrial licence file contributes rows to '+num(data.filter(hasRecords).length)+' of the '+num(data.length)+' Canadian allocation bands. Use the checkbox above to browse those bands.';
  $('record-filter').onchange=populate;
  $('example-frequency').hidden=false;
  for(const button of document.querySelectorAll('[data-mhz]')) button.onclick=()=>{
    $('unit').value='MHz';$('freq').value=button.dataset.mhz;findBand();
  };
- const pending=()=>{$('notice').textContent='Select Find band to update the results below.';};
+ const pending=()=>{$('notice').classList.add('problem');$('notice').textContent='Select Find band to update the results below.';};
  $('freq').oninput=pending;$('unit').onchange=pending;
  $('query').oninput=populate;$('find').onclick=findBand;$('freq').onkeydown=e=>{if(e.key==='Enter')findBand();};
  $('bands').onchange=()=>{selectBandStart(Number($('bands').value));draw();};$('scale').onchange=draw;
@@ -149,13 +152,18 @@ async function start(){
  const province=params.get('province')?.toUpperCase();
  if(Object.hasOwn(regions,province))region=province;
  const linkedMHz = params.get('mhz');
+ let badLink=false;
  if (linkedMHz !== null) {
    const frequency = $('freq');
    $('unit').value = 'MHz';
    frequency.value = linkedMHz.trim();
-   if (locate(data, frequency.value, 'MHz') < 0) frequency.value = frequency.defaultValue;
+   if (locate(data, frequency.value, 'MHz') < 0) { badLink=true; frequency.value = frequency.defaultValue; }
  }
  findBand();
- if (['#spectrum','#sites','#regional-map'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+ if(badLink) {
+   $('notice').textContent='The linked frequency was invalid. Showing the 3550 MHz example.';
+   $('notice').classList.add('problem');
+ }
+ if (['#lookup','#spectrum','#sites','#regional-map'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
 }
 start().catch(fail);

@@ -3,8 +3,8 @@
   "parent": "Spectrum Explorer",
   "route": "amateur-call-signs",
   "title": "Canadian amateur radio clubs and special-event call signs",
-  "description": "Look up sponsored club call signs by city or province and special-event call signs by event or date.",
-  "note": "The ISED extracts contain club assignments and dated special events. Only club and event fields are included here. ISED’s available-call-sign service is the authority for checking a proposed call.",
+  "description": "Find Canadian amateur radio clubs and special-event call signs or prefixes. Hear a call in Morse code or find events covering a date.",
+  "note": "ISED publishes sponsored club assignments and dated special events. A club can have several calls. No directory of individual operators is displayed. Use ISED to check availability.",
   "columns": [
     "Call sign",
     "Record type",
@@ -15,7 +15,7 @@
     "Event ends"
   ],
   "facet": 1,
-  "example": "Vancouver",
+  "example": "VE7SAR",
   "sources": [
     [
       "ISED data downloads",

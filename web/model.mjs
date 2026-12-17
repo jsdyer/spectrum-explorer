@@ -62,3 +62,16 @@ export function cityAtlasURL(province,band) {
   url.hash='compare';
   return url.href;
 }
+
+// All values here use the selected frequency, not the range of a receiver.
+export function receiverReadout(band,khz){
+  if(!band || !Number.isFinite(khz) || khz<band.low || khz>=band.high) return null;
+  const [unit,scale]=khz>=1e6 ? ['GHz',1e6] : khz>=1000 ? ['MHz',1000] : ['kHz',1];
+  const label=n=>(n/scale).toLocaleString('en-CA',{maximumSignificantDigits:12})+' '+unit;
+  const metres=299792.458/khz;
+  const [length,u]=metres<.01?[metres*1000,'mm']:metres<1?[metres*100,'cm']:metres>=1000?[metres/1000,'km']:[metres,'m'];
+  return {unit,frequency:label(khz),low:label(band.low),high:label(band.high),
+    position:(khz-band.low)/(band.high-band.low)*100,
+    wavelength: Number.isFinite(length)?'λ ≈ '+length.toLocaleString('en-CA',{maximumSignificantDigits:4})+' '+u:'',
+    services:band.services.split(';').map(s=>s.replace(/\[.*?\]/g,'').trim()).filter(Boolean).join(' · ')};
+}

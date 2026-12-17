@@ -1,40 +1,119 @@
-const $=id=>document.getElementById(id);
-const fold=v=>String(v??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-const params=new URLSearchParams(location.search);
+import {$,el} from '../ui.mjs';
+import {prettyDate,event,validRange,selectRows,dateOK} from './radio.mjs';
+import {player} from './player.mjs';
+const CLUB='Sponsored club', EVENT='Special event', size=25;
+const format=n=>n.toLocaleString('en-CA');
+const describe=r=>event(r)
+  ? (validRange(r)?prettyDate(r[5])+' – '+prettyDate(r[6]):'Conflicting ISED dates · '+r[5]+' to '+r[6])
+  : [r[3],r[4]].filter(Boolean).join(', ')||'Club location unavailable';
+
 async function start(){
   const response=await fetch(new URL('./records.json',import.meta.url));
   if(!response.ok)throw new Error('Source capture unavailable');
-  const data=await response.json(),query=$('query'),facet=$('facet');
-  const labels=[...new Set(data.rows.map(r=>String(r[data.facet]??'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-  for(const label of labels)facet.add(new Option(label,label));
-  const chosen=params.get('facet')??data.default;facet.value=labels.includes(chosen)?chosen:'';
-  query.value=params.get('q')||'';
-  let found=[],page=0;
+  const data=await response.json(),query=$('query'),facet=$('facet'),on=$('on'),audio=player();
+  // One ISED city contains an incomplete HTML apostrophe escape. Leave the extract intact.
+  for (const r of data.rows) r[3]=r[3].replace(/&#x27;?\s+(?=s\b)/gi,"'");
+  const params=new URLSearchParams(location.search);
+  let found=[],page=0, current=null;
+  facet.add(new Option('Sponsored clubs',CLUB));
+  facet.add(new Option('Special events',EVENT));
+  $('events').textContent='Events on '+prettyDate(data.checked);
+  $('headings').replaceChildren(...['Call sign or prefix','Club or event','City or event dates'].map(s=>el('th',s)));
+  $('quick').hidden=false;
+  function setCard(r){
+    current=r;
+    $('station').hidden=!r;
+    audio.stop();
+    if(!r)return;
+    $('call').textContent=r[0];
+    $('kind').textContent=event(r)?'Special event · Call or prefix':'Sponsored club';
+    $('name').textContent=r[2];
+    $('place').textContent=describe(r);
+    $('near').hidden=!r[3]||event(r);
+    $('near').textContent='Clubs in '+r[3];
+    $('near').onclick=()=>reset([r[3],r[4]].join(' '),CLUB);
+    const link=new URLSearchParams({q:r[0],facet:r[1]});
+    if(event(r) && validRange(r))link.set('on',r[5]);
+    $('permalink').href='?'+link;
+    audio.select(r[0]);
+  }
   function draw(){
     const body=$('rows');body.replaceChildren();
-    for(const row of found.slice(page*35,(page+1)*35)){
-      const tr=document.createElement('tr');
-      row.forEach((v,i)=>{
-        if(i===data.link)return;
-        const td=document.createElement('td');
-        if(i===0&&data.link!=null&&/^https:\/\//i.test(row[data.link])){const a=document.createElement('a');a.href=row[data.link];a.textContent=v;td.append(a);}
-        else td.textContent=v===''||v==null?'—':String(v);
-        tr.append(td);
-      });body.append(tr);
+    for(const r of found.slice(page*size,(page+1)*size)){
+      const tr=el('tr'), button=el('button',r[0]), first=el('td'), name=el('td',r[2]),place=el('td',describe(r));
+      button.type='button';
+      button.setAttribute('aria-label','Show '+r[0]+' in Morse code');
+      if(r===current)tr.className='picked';
+      button.onclick=()=>{
+        setCard(r);
+        for(const other of body.rows)other.classList.toggle('picked',other===tr);
+        $('station').scrollIntoView({block:'nearest'});
+        $('listen').focus({preventScroll:true});
+      };
+      first.append(button,el('small',event(r)?'Event':'Club'));
+      tr.append(first,name,place);body.append(tr);
     }
-    $('status').textContent=found.length?found.length.toLocaleString('en-CA')+' matches · Showing '+(page*35+1)+'–'+Math.min((page+1)*35,found.length):'No records match these filters.';
-    $('prev').disabled=(page===0);$('next').disabled=((page+1)*35>=found.length);
+    $('status').textContent=found.length
+      ?format(found.length)+(found.length===1?' match':' matches · '+(page*size+1)+'–'+Math.min((page+1)*size,found.length))+' · Choose a call to hear it.'
+      :'No matches. Try a shorter name or clear your filters. Personal calls are excluded.';
+    $('prev').disabled=(page===0);$('next').disabled=((page+1)*size>=found.length);
+    $('prev').parentElement.hidden=found.length<=size;
+    body.closest('table').hidden=!found.length;
   }
-  function search(update){
-    const words=fold(query.value).trim().split(/\s+/).filter(Boolean);
-    found=data.rows.filter(r=>(!facet.value||String(r[data.facet])===facet.value)&&words.every(w=>fold(r.filter((_,i)=>i!==data.link).join(' ')).includes(w)));
+  function search(){
+    const q=query.value.trim();
+    $('when').hidden=facet.value!==EVENT;
+    if(facet.value!==EVENT)on.value='';
+    found=selectRows(data.rows,q,facet.value,on.value);
     page=0;
-    if(update){const u=new URL(location.href);for(const [k,v] of [['q',query.value.trim()],['facet',facet.value]]){if(v)u.searchParams.set(k,v);else u.searchParams.delete(k);}history.replaceState(null,'',u);}
+    const example=!q&&!facet.value&&found.find(r=>r[0]==='VE7SAR');
+    setCard(example||found[0]);
     draw();
+    if(example)$('kind').textContent='Try this club · Surrey, BC';
   }
-  $('filters').onsubmit=e=>{e.preventDefault();search(true);};facet.onchange=()=>search(true);
-  $('clear').onclick=()=>{query.value='';facet.value='';search(true);};
-  $('prev').onclick=()=>{page--;draw();};$('next').onclick=()=>{page++;draw();};
-  search(false);
+  function reset(q='',type='',date=''){
+    query.value=q;
+    facet.value=type;
+    on.value=date;
+    changed();
+  }
+  function pageBy(delta){
+    page+=delta;setCard(found[page*size]);draw();
+    $('status').scrollIntoView({block:'start'});
+    $('rows').querySelector('button')?.focus({preventScroll:true});
+  }
+  $('filters').onsubmit=e=>{
+    e.preventDefault();search();
+    const request=new URLSearchParams();
+    if(query.value.trim())request.set('q',query.value.trim());
+    if(facet.value)request.set('facet',facet.value);
+    if(on.value)request.set('on',on.value);
+    history.replaceState(null,'',location.pathname+(request.size?'?'+request:''));
+  };
+  function changed(){
+    if(location.search)history.replaceState(null,'',location.pathname);
+    search();
+  }
+  query.oninput=facet.onchange=on.onchange=changed;
+  $('clear').onclick=()=>{reset();query.focus();};
+  $('example').onclick=()=>reset('VE7SAR',CLUB);
+  $('surrey').onclick=()=>reset('Surrey BC',CLUB);
+  $('events').onclick=()=>reset('',EVENT,data.checked);
+  $('surprise').onclick=()=>{
+    const row=data.rows[Math.floor(Math.random()*data.rows.length)];
+    reset(row[0],row[1],validRange(row)?row[5]:'');
+    setCard(row);draw();
+  };
+  $('prev').onclick=()=>pageBy(-1);$('next').onclick=()=>pageBy(1);
+  const kind=params.get('facet')||'',date=params.get('on')||'';
+  if((kind && ![CLUB,EVENT].includes(kind)) || (date&&(!dateOK(date)||kind===CLUB))){
+    $('status').textContent='This link has an unknown record type or date. Clear filters to start over.';
+    $('rows').replaceChildren();
+    return;
+  }
+  query.value=params.get('q')||'';
+  facet.value=date?EVENT:kind;
+  on.value=date;
+  search();
 }
-start().catch(()=>{$('status').textContent='The full index could not be loaded. The saved example remains available.';});
+start().catch(()=>{$('status').textContent='Could not load the index. Reload or check the official ISED downloads below.';});

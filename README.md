@@ -5,7 +5,7 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Try 3,550 MHz and choose Nova Scotia. See the region’s share of Canadian transmitter records, then map the band around Halifax in Spectrum Atlas. Choose a site there to follow its exact frequency back to the Canadian allocation. Try 100 MHz to see why a zero in one licence file can coexist with FM reception. Explore auction prices, annual mobile fees, tower consultation rules, television reception and amateur call signs.
+Play [VE7SAR](https://coolcode.ca/spectrum-explorer/amateur-call-signs/?q=VE7SAR) in Morse code or try [145.800 MHz](https://coolcode.ca/spectrum-explorer/?mhz=145.8#lookup) and follow the ISS example to Satellite Pass. Try 3,550 MHz and choose Nova Scotia. See the region’s share of Canadian transmitter records, then map the band around Halifax in Spectrum Atlas. Choose a site there to follow its exact frequency back to the Canadian allocation. Try 100 MHz to see why a zero in one licence file can coexist with FM reception. Explore auction prices, annual mobile fees, tower consultation rules, television reception and amateur call signs.
 <!-- /coolcode:guide -->
 
 [Explore cell tower notices and Calgary application fees](https://coolcode.ca/spectrum-explorer/cell-tower-rules/). A fixed December 2026 example distinguishes ISED’s default process from the Calgary siting protocol. Recheck CPC-2-0-03 sections 4, 6 and 7 and Calgary’s linked schedule each year. Manual review updates the dated text, model, warning year and tests together. The page flags saved examples after 2026. These rules and prices are independent of the monthly spectrum refresh. Link parameters contain only height and the number of shared applications.
@@ -24,7 +24,7 @@ The existing monthly import supplies the chart and all pages. Edit service patte
 
 A frequency lookup returns the national allocation containing the entered frequency in kHz, MHz or GHz. Search the official service wording, including secondary services, or move to an adjacent band. A keyboard-accessible map lets you select a province and compare record counts geographically. Its public-domain Natural Earth 1:50m outlines use a Lambert conformal conic projection. Run `python scripts/map_regions.py` to regenerate them. [Boundary source and terms](https://www.naturalearthdata.com/about/terms-of-use/).
 
-The examples above the controls select a frequency and clear the filters. The checkbox limits browsing to bands with published rows. Use “Link to this frequency” to reopen a result in MHz. Unit conversion shifts decimal positions before rounding so shared boundaries such as 4.063 MHz select the same band in every unit.
+The example buttons select a frequency and clear the filters. The checkbox limits browsing to bands with published rows. Use “Link to this frequency” to reopen a result in MHz. Unit conversion shifts decimal positions before rounding so shared boundaries such as 4.063 MHz select the same band in every unit.
 
 The regional table ranks all ten provinces and three territories by published transmitter rows or distinct coordinate pairs. Follow [Spectrum Atlas](https://coolcode.ca/spectrumatlas/) to inspect the individual mapped records.
 
@@ -32,7 +32,9 @@ The allocation card shows the free-space wavelength calculated for the selected 
 
 To share a frequency, add `?mhz=` and its value in megahertz to the tool address. For example, [open 52 MHz](https://coolcode.ca/spectrum-explorer/?mhz=52) to see the 50–54 MHz amateur allocation. A missing, invalid or out-of-range frequency opens the usual 3,550 MHz lookup.
 
-The 2026 allocation table has 535 consecutive ranges. The November 3, 2026 terrestrial site extract contributes 2,108,492 rows with a usable TX centre frequency and recognized province or territory. At 3,550 MHz the table allocates 3,500–3,650 MHz to fixed and mobile services with a stated aeronautical exception. For the entire band, the initial edition counts 23,888 BC records at 1,221 distinct coordinate pairs and 3,734 Nova Scotia records at 384 pairs. The application shows the current edition for both sources.
+The 2026 allocation table has 535 consecutive ranges. The December 1, 2026 terrestrial site extract contributes 2,202,317 rows with a usable TX centre frequency and recognized province or territory. At 3,550 MHz the table allocates 3,500–3,650 MHz to fixed and mobile services with a stated aeronautical exception. The application shows the current edition for both sources.
+
+The December file includes 944 rows with extra quotation marks in a location or antenna model or manufacturer. Recheck the complete set of 61 quoted fields, account for every extra comma, and validate the record ID, TX centre, province, coordinates and date before accepting a repair. The same test runs in Spectrum Atlas. A record without a TX centre cannot contribute to these band totals.
 
 Rows are placed by TX centre, including each band’s lower bound and excluding its upper. One site may publish multiple rows for technology, sector or frequency. Coordinate pairs are counted once within each province and band using the published positions. Missing or implausible coordinates do not contribute to that count. The Canadian allocation table covers services beyond this specific terrestrial licence file. A zero is a count in this extract. Spectrum utilization, interference, radio coverage and actual operation require different measurements. Consult ISED’s footnotes and authorization conditions for the specific service.
 
@@ -62,6 +64,10 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 ## Canadian amateur radio clubs and special-event call signs
 
 Look up sponsored club call signs by city or province and special-event call signs by event or date. [Open the collection](https://coolcode.ca/spectrum-explorer/amateur-call-signs/).
+
+Play the selected call or prefix using a local 600 Hz oscillator. The player follows [International Morse code](https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en) with a dot lasting 1,200 ms divided by the selected words per minute (PARIS convention). It starts only after a click, stops on a new selection and never transmits a signal. Select Special events to filter by an inclusive date. Conflicting published dates stay visible with a warning and are excluded from date filtering. The events shortcut uses the source check date. The Search button records the filters in the page URL.
+
+For the 145.800 MHz example, [ARISS lists a direct voice downlink](https://www.ariss.org/contact-the-iss.html). The link opens an ISS pass over a public Surrey preset. Check the [current station status](https://www.ariss.org/current-status-of-iss-stations.html) for modes and interruptions. The HF example leads to a historical storm comparison. Neither example predicts actual reception.
 
 Edit the source URLs and example in `feature.json`. Run `python3 scripts/refresh_feature.py` to rebuild the saved collection, then run the normal project tests and build. Source dates and field definitions appear beside the results.
 

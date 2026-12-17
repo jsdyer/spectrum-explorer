@@ -107,6 +107,47 @@ def check_frequency_links(page, root_url):
     expect(page.locator("#wavelength")).to_contain_text("108,000,000 Hz ≈ 2.78 m")
 
 
+def check_radio(page,root):
+    page.goto(root+"?mhz=145.8#lookup")
+    expect(page.locator("#display")).to_have_text("145.8 MHz")
+    expect(page.locator("#follow a").first).to_have_attribute("href","https://coolcode.ca/satpasses/?site=surrey&norad=25544&view=radio")
+    page.click('[data-mhz="14.2"]')
+    expect(page.locator('#follow a[href*="auroratrace/"]')).to_be_visible()
+    page.click(".club-path")
+    expect(page.locator('#call')).to_have_text('VE7SAR')
+    expect(page.locator('#name')).to_contain_text('SURREY')
+    expect(page.locator('#code b')).to_have_count(6)
+    for width in (320,375,768,1280):
+        page.set_viewport_size({"width":width,"height":830})
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.click('#listen')
+    expect(page.locator('#listen')).to_have_text("Stop")
+    page.wait_for_selector("#code .playing")
+    page.select_option('#speed','6')
+    expect(page.locator('#listen')).to_have_text("Play VE7SAR")
+    page.click('#surrey')
+    expect(page.locator('#rows')).to_contain_text('SURREY')
+    while 'VE7SAR' not in page.inner_text('#rows') and page.is_enabled('#next'):
+        page.click('#next')
+    expect(page.locator('#rows')).to_contain_text('VE7SAR')
+    page.locator('#rows button',has_text="VE7SAR").first.click()
+    page.click('#permalink')
+    expect(page.locator('#call')).to_have_text("VE7SAR")
+    page.click('#events')
+    expect(page.locator('#on')).to_be_visible()
+    page.click('#clear')
+    expect(page.locator('#on')).to_be_hidden()
+    page.fill('#query','NOT A REAL SPECIAL EVENT 999990000')
+    expect(page.locator('#station')).to_be_hidden()
+    expect(page.locator('#status')).to_contain_text('No matches')
+    page.click('#surprise')
+    expect(page.locator('#station')).to_be_visible()
+    page.goto(root+'amateur-call-signs/?q=VE7SAR&on=2025-02-29')
+    expect(page.locator('#status')).to_contain_text('unknown record type or date')
+    page.click('#clear')
+    expect(page.locator('#call')).to_have_text('VE7SAR')
+
+
 def check_spectrum(page, root_url):
     page.goto(root_url)
     expect(page.locator("#band-page")).to_be_visible()
@@ -235,6 +276,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_radio(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_spectrum(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_frequency_links(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")

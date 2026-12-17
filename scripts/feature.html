@@ -1,6 +1,43 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}} · {{parent}}</title><meta name="description" content="{{description}}"><link rel="canonical" href="{{canonical}}"><link rel="stylesheet" href="./style.css"></head><body>
-<header><a href="/">CoolCode.ca</a><a href="../">{{parent}}</a></header><main><h1>{{title}}</h1><p class="intro">{{description}}</p><p><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
-<form id="filters"><label>Find a record<input type="search" id="query" placeholder="{{example}}"></label><label>{{label}}<select id="facet"><option value="">All</option></select></label><button>Search</button><button id="clear" type="button" class="secondary">Clear</button></form>
-<p class="edition">{{period}} · {{count}} records · Source checked {{checked}}</p><p id="status" aria-live="polite">Example results for {{example}}</p>
-<div class="scroll"><table><thead><tr>{{heading}}</tr></thead><tbody id="rows">{{rows}}</tbody></table></div><nav aria-label="Results pages"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></nav>
-<p><a href="./provincial-counts/">Compare amateur radio call sign counts by province and territory</a> · <a href="./qualifications/">Qualification flags by province and territory</a></p><h2>Sources and interpretation</h2><p>{{note}}</p><p>{{sources}}</p></main><footer><a href="../">Return to {{parent}}</a> · <a href="/report/?tool={{repo}}">Report an issue</a></footer><script type="module" src="./search.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></body></html>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} · {{parent}}</title><meta name="description" content="{{description}}"><link rel="canonical" href="{{canonical}}">
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./receiver.css"></head><body>
+<header><a href="/">← CoolCode</a><a href="../">{{parent}} →</a></header>
+<main>
+<p class="eyebrow">Canada · Amateur radio</p>
+<h1>Find a call sign</h1>
+<p class="intro">Look up a club or special event and hear its call in Morse code. Individual calls are excluded.</p>
+<form id="filters">
+<label>Call sign, club, city or event<input type="search" id="query" placeholder="Try {{example}} or Montréal" autocomplete="off" spellcheck="false" maxlength="160"></label>
+<label>{{label}}<select id="facet"><option value="">Clubs and events</option></select></label>
+<label id="when" hidden>Event covers this date<input type="date" id="on"></label>
+<button>Search</button><button id="clear" type="button" class="secondary">Clear</button>
+</form>
+<div class="quick" id="quick" hidden>
+<button id="example">VE7SAR</button><button id="surrey">Surrey clubs</button><button id="events">Events on file</button><button id="surprise">Surprise me</button>
+</div>
+<section id="station" hidden aria-labelledby="call">
+<div class="identity">
+<p class="eyebrow" id="kind"></p><h2 id="call"></h2><p id="name"></p><p id="place"></p>
+<div class="station-links"><button id="near" hidden></button><a id="permalink">Link to this search</a></div>
+</div>
+<div class="signal">
+<p class="eyebrow">Morse code · 600 Hz practice tone</p>
+<div id="code"></div>
+<div id="sound-controls"><button id="listen" type="button">Play</button>
+<label>Speed<select id="speed"><option value="6">6 wpm</option><option value="12" selected>12 wpm</option><option value="18">18 wpm</option></select></label></div>
+<span id="audio-note" role="status"></span>
+</div></section>
+<p class="edition">ISED · {{count}} listings · Checked {{checked}} · <a href="#sources">What’s included?</a></p>
+<p id="status" role="status">Example results for {{example}}</p>
+<noscript>The table shows a saved example. Enable JavaScript for search and audio.</noscript>
+<div class="scroll"><table><thead><tr id="headings">{{heading}}</tr></thead><tbody id="rows">{{rows}}</tbody></table></div>
+<nav aria-label="Results pages"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></nav>
+<section class="more"><h2>Keep exploring</h2>
+<a href="../?mhz=145.8#lookup">Where does 145.800 MHz fit in the Canadian spectrum?</a>
+<a href="./provincial-counts/">Compare call sign counts by province and territory</a>
+<a href="./qualifications/">Explore qualification flags by province and territory</a></section>
+<h2 id="sources">What’s included?</h2><p>{{note}}</p>
+<p>Some special events use a prefix for multiple operators. The dates describe the event period. Operators may be off the air. Search by date to include events spanning that day. Where the published dates conflict, the listing stays searchable by name or call sign.</p>
+<p>Playback uses <a href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en">International Morse code</a> on your device. Wpm means words per minute. Nothing is transmitted over radio. Searches run locally. A shared search link includes its filters.</p>
+<p>{{sources}}</p></main><footer><a href="../">Return to {{parent}}</a> · <a href="/report/?tool={{repo}}">Report an issue</a></footer>
+<script type="module" src="./search.mjs?v=cw"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></body></html>
