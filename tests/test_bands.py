@@ -1,61 +1,102 @@
 """The importer and the browser must agree at shared decimal boundaries."""
+import copy
 import io
+import hashlib
 import sys
 import unittest
 import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from refresh import REGIONS, compile_edition, check_release, site_rows
+from refresh import REGIONS, compile_edition, check_release, check_accounting
+from site_rows import SITE_HEADER, site_rows
+
+
+def line(fields):
+    return '"' + '","'.join(fields) + '"\r\n'
+
+
+def site(region='NS', tx='4.063', rx='', location='Street, Town'):
+    fields = [''] * len(SITE_HEADER)
+    fields[12] = location
+    fields[17:20] = [region, '49.1', '-122.8']
+    fields[23:27] = ['2026-12-01', 'F999', tx, rx]
+    return fields
+
+
+def compile_rows(rows, filename='Site_Data_Extract_FX.csv'):
+    table = {"data": [
+        {"low(kHz)": k, "high(kHz)": k+1, "frequencyRange": str(k), "services(EN)": "TEST"}
+        for k in range(4000, 4400)
+    ]}
+    table['data'][0]['low(kHz)'] = 0
+    table['data'][-1]['high(kHz)'] = 300000000
+    archive = io.BytesIO()
+    source = (line(SITE_HEADER) + ''.join(map(line, rows))).encode()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr(zipfile.ZipInfo(filename, (2026, 12, 1, 0, 0, 0)), source)
+    return compile_edition(table, archive, "2026", "example")
 
 
 class AllocationTests(unittest.TestCase):
-    def test_decimal_edge_and_duplicate_sites(self):
-        table = {"data": [
-            {"low(kHz)": k, "high(kHz)": k+1, "frequencyRange": str(k), "services(EN)": "TEST"}
-            for k in range(4000, 4400)
-        ]}
-        source = "province_code,tx_frequency,latitude,longitude\n"
-        source += "".join(f"{region},4.063,45,-65\n" for region in REGIONS)
-        source += "NS,4.063,45,-65\nNS,4.062999,45,-65\nNS,invalid,45,-65\n"
-        archive = io.BytesIO()
-        with zipfile.ZipFile(archive, "w") as z:
-            z.writestr("sites.csv", source)
-        bands, status = compile_edition(table, archive, "test", "example")
+    def test_reconciliation_counts_recovery_once_and_keeps_decimal_boundaries(self):
+        placeholder = [''] * 61
+        placeholder[13] = '#N/A'
+        rows = [site(region) for region in REGIONS]
+        rows += [site(location='"Street, Town"'), site(tx='4.062999'),
+                 site(tx='', rx='100'), placeholder]
+        bands, status = compile_rows(rows)
         self.assertEqual(bands[63]["regions"]["NS"], [2, 1])
         self.assertEqual(bands[62]["regions"]["NS"], [1, 1])
-        self.assertEqual(status["skipped"], {"missing TX": 1})
+        self.assertEqual(status['skipped'], {'no station details': 1, 'receive only': 1})
+        self.assertEqual(status['recovered_width'], 1)
+        self.assertEqual(status['source_rows'], len(rows))
+        self.assertEqual(status['assignment_count'], len(rows) - 2)
+        source = (line(SITE_HEADER) + ''.join(map(line, rows))).encode()
+        self.assertEqual(status['csv_sha256'], hashlib.sha256(source).hexdigest())
+        self.assertEqual(status['csv_bytes'], len(source))
 
-    def test_publication_checks_complete_non_regressing_editions(self):
-        data = [{'low': 0, 'high': 300000000}]
-        last = dict(edition='2026-12-01', table='2026', count=535,
-                    assignment_count=2_200_000, skipped={'missing TX': 114})
-        check_release(data, last, last)
+    def test_mislabelled_member_never_publishes(self):
+        with self.assertRaisesRegex(ValueError, 'ZIP member'):
+            compile_rows([site(region) for region in REGIONS], 'unexpected.csv')
+
+    def test_same_edition_extra_row_damaged_tail_or_equal_sized_substitution(self):
+        rows = [site(region) for region in REGIONS for _ in range(10)] + [site()]
+        bands, last = compile_rows(rows)
+        check_release(bands, last, last)
+        # All regions are still present. A changed location can leave all counts intact.
+        for modified in [rows[:-1], rows + [site()], rows[:-1] + [site(location='Changed')]]:
+            with self.subTest(length=len(modified)), self.assertRaisesRegex(ValueError, 'csv_sha256'):
+                check_release(*compile_rows(modified), last)
+
+    def test_newer_edition_may_change_but_review_a_small_region_lost_in_national_totals(self):
+        rows = [site(region) for region in REGIONS for _ in range(10)]
+        bands, last = compile_rows(rows)
+        newer, current = compile_rows(rows[:-2])
+        with self.assertRaisesRegex(ValueError, 'YT'):
+            check_release(newer, dict(current, edition='2027-01-01'), last)
+        check_release(newer, dict(current, edition='2027-01-01'), current)
         for patch in [dict(edition='2026-11-01'), dict(table='2025'), dict(count=421),
-                      dict(assignment_count=500_000), dict(skipped={'row width': 100_000})]:
+                      dict(source_rows=100), dict(assignment_count=129), dict(skipped={'unknown': 0})]:
             with self.subTest(patch=patch), self.assertRaises(ValueError):
-                check_release(data, dict(last, **patch), last)
-        with self.assertRaises(ValueError):
-            check_release([dict(low=0, high=125000)], last, last)
+                check_release(bands, dict(last, **patch), last)
+
+    def test_unchanged_totals_cannot_hide_changed_band_contents(self):
+        bands, status = compile_rows([site(region) for region in REGIONS])
+        altered = copy.deepcopy(bands)
+        altered[62]['regions']['BC'] = altered[63]['regions'].pop('BC')
+        with self.assertRaisesRegex(ValueError, 'Band content'):
+            check_accounting(altered, status)
 
 
 class SiteRowsTests(unittest.TestCase):
     def setUp(self):
-        self.header = ['column' + str(i) for i in range(61)]
-        self.header[12] = 'location'
-        self.header[17:20] = ['province_code', 'latitude', 'longitude']
-        self.header[23:26] = ['date_last_changed', 'record_id', 'tx_frequency']
-        self.header[41:45] = ['tx_ant_model_no', 'rx_ant_model_no',
-                              'tx_ant_manufacturer', 'rx_ant_manufacturer']
-        self.fields = [''] * 61
-        self.fields[12] = 'Street, Town'
-        self.fields[17:20] = ['BC', '49.1', '-122.8']
-        self.fields[23:26] = ['2026-12-01', 'F999', '3500.000']
+        self.header = SITE_HEADER.copy()
+        self.fields = site('BC', tx='3500.000')
 
     def read(self, fields, expected):
-        line = '"' + '","'.join(fields) + '"\r\n'
         stats = {}
-        rows = list(site_rows(io.StringIO(line), self.header, ['BC'], stats))
+        rows = list(site_rows(io.StringIO(line(fields)), self.header, ['BC'], stats))
         self.assertEqual(stats.get('recovered_width', 0), expected)
         self.assertEqual(len(rows), 1)
         return rows[0]
@@ -85,10 +126,22 @@ class SiteRowsTests(unittest.TestCase):
             fields = self.fields.copy()
             fields[12] = '"Street, Town"'
             fields[index] = value
-            with self.subTest(index=index):
-                self.assertNotEqual(len(self.read(fields, 0)), 61)
-        self.assertNotEqual(len(self.read(self.fields + ['extra'], 0)), 61)
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                self.read(fields, 0)
 
-    def test_duplicate_columns_cannot_identify_an_assignment(self):
-        with self.assertRaises(ValueError):
-            list(site_rows(io.StringIO(''), ['location', 'location'], ['BC'], {}))
+    def test_unknown_defect_in_one_row_stops_the_import(self):
+        rows = [site(region) for region in REGIONS]
+        cases = [site(tx='invalid'), site(tx=''), site(tx='NaN'), site(rx='Infinity'),
+                 site(region='ZZ'), site(location='"Malformed"'), site() + ['extra'], site()[:-1]]
+        for i, bad in enumerate(cases):
+            with self.subTest(case=i), self.assertRaises(ValueError):
+                compile_rows(rows + [bad])
+        with self.assertRaisesRegex(ValueError, 'quoting'):
+            list(site_rows(io.StringIO('"unterminated'), self.header, REGIONS, {}))
+
+    def test_schema_changes_require_review(self):
+        swapped = self.header.copy()
+        swapped[25], swapped[26] = swapped[26], swapped[25]
+        for header in (self.header[:-1], self.header + ['new'], swapped, ['location'] * 61):
+            with self.assertRaisesRegex(ValueError, 'schema'):
+                list(site_rows(io.StringIO(''), header, REGIONS, {}))

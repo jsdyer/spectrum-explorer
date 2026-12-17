@@ -135,7 +135,12 @@ async function start(){
  $('spectrum').hidden=false;
  $('status').textContent=s.table+' allocation table · '+num(s.count)+' bands · Site extract '+s.edition+' · Checked '+s.retrieved+' UTC';
  if (s.table_url) $('allocation-file').href=s.table_url;
- $('skips').textContent='The import counted '+num(s.assignment_count)+' transmitter rows. '+(s.recovered_width?num(s.recovered_width)+' of these had extra quotation marks in location or antenna text. Each recovered row had 61 fields and passed the checks on key values. ':'')+'Excluded rows by reason · '+Object.entries(s.skipped).map(([k,v])=>k+' ('+num(v)+')').join(', ')+'. Coordinate counts use distinct published pairs within each band and province or territory.';
+ const excluded=Object.values(s.skipped).reduce((sum,count)=>sum+count,0);
+ const reasons=Object.entries(s.skipped).map(([reason,n])=>num(n)+' '+reason).join(', ');
+ const recovered=s.recovered_width?' This includes '+num(s.recovered_width)+' rows with extra quotation marks in location or antenna text. Each had 61 fields after repair and passed the checks on key values.':'';
+ $('skips').textContent='Of '+num(s.source_rows??s.assignment_count+excluded)+' rows in the source file, '+num(s.assignment_count)+' contributed to the transmitter totals.'+recovered+
+   (excluded?' We excluded '+num(excluded)+' rows ('+reasons+').':'')+' Coordinate counts use distinct published pairs within each band and province or territory. ';
+ $('skips').append(link('Check import totals by region (JSON)','./data/status.json'));
  $('coverage').textContent='This edition of ISED’s terrestrial licence file contributes rows to '+num(data.filter(hasRecords).length)+' of the '+num(data.length)+' Canadian allocation bands. Use the checkbox above to browse those bands.';
  $('record-filter').onchange=populate;
  $('example-frequency').hidden=false;

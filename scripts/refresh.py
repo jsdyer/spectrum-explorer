@@ -1,10 +1,11 @@
 """Join Canadian frequency allocations to counts of published terrestrial TX centres."""
 from bisect import bisect_right
 from collections import Counter, defaultdict
-from decimal import Decimal, DecimalException
+from decimal import Decimal
 from datetime import date, datetime, timezone
 import argparse
 import csv
+import hashlib
 import html
 import io
 import json
@@ -16,72 +17,16 @@ import tempfile
 from urllib.request import Request, urlopen
 import zipfile
 
+if __package__:
+    from .site_rows import site_rows
+else:
+    from site_rows import site_rows
+
+
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE='https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/canadian-table-frequency-allocations-sf10759'
 SITES='https://www.ic.gc.ca/engineering/SMS_TAFL_Files/Site_Data_Extract_FX.zip'
 REGIONS='AB BC MB NB NL NS NT NU ON PE QC SK YT'.split()
-
-
-# ISED's field description, columns A–BI. Keep this small reader identical in
-# Spectrum Explorer and Spectrum Atlas so a mapped band uses the same TX rows.
-def recover_site(line, header, width, provinces):
-    """Repair only the observed inner quotes in a fully delimited site record."""
-    line = line.rstrip('\r\n')
-    if (len(header) != 61 or width <= 61 or not line.startswith('"')
-            or not line.endswith('"') or '\n' in line or '\r' in line):
-        return None
-    fields = line[1:-1].split('","')
-    if len(fields) != 61:
-        return None
-    allowed = {'location', 'tx_ant_model_no', 'rx_ant_model_no',
-               'tx_ant_manufacturer', 'rx_ant_manufacturer'}
-    extra = 0
-    for i, value in enumerate(fields):
-        if '"' not in value:
-            continue
-        # A text field can carry an additional opening quote and optionally
-        # a closing one. Every surplus CSV column must be accounted for here.
-        text = value[1:].removesuffix('"')
-        if (header[i] not in allowed or not value.startswith('"')
-                or '"' in text or ',' not in text or not text.strip(' ,')):
-            return None
-        extra += text.count(',')
-        fields[i] = text
-    if 61 + extra != width:
-        return None
-    site = dict(zip(header, fields))
-    try:
-        if (site['province_code'].strip() not in provinces
-                or not site['record_id'].strip()
-                or not 40 <= float(site['latitude']) <= 84
-                or not -142 <= float(site['longitude']) <= -50
-                or not 0 < float(site['tx_frequency']) < 300000):
-            return None
-        date.fromisoformat(site['date_last_changed'].strip())
-    except (KeyError, ValueError):
-        return None
-    return fields
-
-
-def site_rows(source, header, provinces, stats):
-    """Keep normal CSV parsing, including valid multiline fields."""
-    if len(set(header)) != len(header):
-        raise ValueError('Duplicate terrestrial column name')
-    line = ''
-    def tracked():
-        nonlocal line
-        for line in source:
-            yield line
-    reader = csv.reader(tracked())
-    previous = 0
-    for row in reader:
-        if len(row) != len(header) and reader.line_num == previous + 1:
-            restored = recover_site(line, header, len(row), provinces)
-            if restored is not None:
-                row = restored
-                stats['recovered_width'] = stats.get('recovered_width', 0) + 1
-        previous = reader.line_num
-        yield row
 
 
 def network(url):
@@ -97,42 +42,96 @@ def compile_edition(table,archive,edition,url):
         bands.append(dict(low=low,high=high,label=row['frequencyRange'],services=row['services(EN)'],regions={}))
     if len(bands)<400:raise ValueError('Incomplete allocation edition')
     minimums=[b['low']for b in bands]
-    counts=Counter();locations=defaultdict(set);skipped=Counter();stats={}
+    counts = Counter()
+    locations = defaultdict(set)
+    skipped = Counter()
+    stats = {}
+    by_region = Counter()
     with zipfile.ZipFile(archive) as zipped:
-        member,=zipped.infolist()
-        extract_date=date(*member.date_time[:3]).isoformat()
-        with io.TextIOWrapper(zipped.open(member),encoding='utf-8-sig',errors='replace',newline='') as file:
-            header=next(csv.reader(file))
-            rows=site_rows(file,header,REGIONS,stats)
-            indices=[header.index(k) for k in ('province_code','tx_frequency','latitude','longitude')]
-            for row in rows:
-                if len(row)!=len(header):skipped['row width']+=1;continue
-                region,tx,lat,lon=[row[i].strip()for i in indices]
-                if region not in REGIONS:skipped['unrecognized region']+=1;continue
+        member, = zipped.infolist()
+        if member.filename != 'Site_Data_Extract_FX.csv' or not 0 < member.file_size <= 3_000_000_000:
+            raise ValueError('Unexpected terrestrial ZIP member')
+        extract_date = date(*member.date_time[:3]).isoformat()
+        # Digest the uncompressed file. Repacking the ZIP alone is harmless.
+        with zipped.open(member) as raw:
+            csv_sha256 = hashlib.file_digest(raw, 'sha256').hexdigest()
+        with io.TextIOWrapper(zipped.open(member), encoding='utf-8-sig', newline='') as file:
+            header = next(csv.reader(file, strict=True), [])
+            for row in site_rows(file, header, REGIONS, stats):
+                region, tx = row[17].strip(), row[25].strip()
+                if not region:  # validated #N/A record with no station details
+                    skipped['no station details'] += 1
+                    continue
+                if not tx:  # validated receive frequency only
+                    skipped['receive only'] += 1
+                    continue
                 # Convert in decimal first so an exact edge stays in the higher band.
-                try: value=float(Decimal(tx)*1000)
-                except (ValueError, DecimalException):skipped['missing TX']+=1;continue
-                index=bisect_right(minimums,value)-1
-                if not math.isfinite(value) or value<=0 or index<0 or value>=bands[-1]['high']:skipped['outside frequency range']+=1;continue
-                key=(index,region);counts[key]+=1
-                try:
-                    a,b=float(lat),float(lon)
-                    if 40<=a<=90 and -145<=b<=-45:locations[key].add((a,b))
-                except ValueError:pass
-    if set(region for _,region in counts)!=set(REGIONS):raise ValueError('Missing regions')
-    for (i,reg),count in counts.items():bands[i]['regions'][reg]=[count,len(locations[i,reg])]
-    status=dict(count=len(bands),assignment_count=sum(counts.values()),edition=extract_date,table=edition,table_url=url,retrieved=datetime.now(timezone.utc).date().isoformat(),skipped=dict(skipped),recovered_width=stats.get("recovered_width",0))
-    return bands,status
+                value = float(Decimal(tx) * 1000)
+                index = bisect_right(minimums, value) - 1
+                if index < 0 or value >= bands[-1]['high']:
+                    raise ValueError('TX outside the allocation table')
+                by_region[region] += 1
+                key = (index, region)
+                counts[key] += 1
+                locations[key].add((float(row[18]), float(row[19])))
+    for (i, reg), count in counts.items():
+        bands[i]['regions'][reg] = [count, len(locations[i, reg])]
+    status = dict(count=len(bands), assignment_count=sum(counts.values()), edition=extract_date,
+                  table=edition, table_url=url, retrieved=datetime.now(timezone.utc).date().isoformat(),
+                  skipped=dict(skipped), **stats, tx_by_region=dict(sorted(by_region.items())),
+                  csv_bytes=member.file_size, csv_sha256=csv_sha256, bands_sha256=band_digest(bands))
+    check_accounting(bands, status)
+    return bands, status
+
+
+def band_digest(bands):
+    canonical = json.dumps(bands, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def check_accounting(bands, status):
+    """Reconcile input counts with the actual aggregates, also during offline builds."""
+    exclusions = status['skipped']
+    if (set(exclusions) - {'receive only', 'no station details'}
+            or any(type(n) is not int or n < 0 for n in exclusions.values())
+            or not 0 <= status['recovered_width'] <= status['assignment_count']
+            or status['source_rows'] != status['assignment_count'] + sum(exclusions.values())):
+        raise ValueError('Unexplained difference between terrestrial source and accepted records')
+    totals = Counter()
+    for band in bands:
+        for region, (records, locations) in band['regions'].items():
+            if not 0 < locations <= records:
+                raise ValueError('Invalid counts of terrestrial coordinates or assignments')
+            totals[region] += records
+    if (set(totals) != set(REGIONS) or dict(totals) != status['tx_by_region']
+            or sum(totals.values()) != status['assignment_count'] or len(bands) != status['count']):
+        raise ValueError('Band or regional totals disagree with the terrestrial import')
+    if status['bands_sha256'] != band_digest(bands):
+        raise ValueError('Band content differs from the verified import')
+
 
 def check_release(bands, status, previous):
     """Require complete source coverage and review abrupt collection losses."""
+    check_accounting(bands, status)
     if bands[0]['low'] != 0 or bands[-1]['high'] != 300000000:
         raise ValueError('Review allocation table endpoints')
     if status['edition'] < previous['edition'] or status['table'] < previous['table']:
         raise ValueError('Refusing an earlier ISED edition')
+    if status['edition'] == previous['edition']:
+        for key in ('csv_sha256', 'source_rows', 'assignment_count', 'skipped', 'recovered_width',
+                    'tx_by_region'):
+            if status[key] != previous[key]:
+                raise ValueError(f'Review changed {key} for the same ISED site edition')
+        if status['table'] == previous['table'] and status['bands_sha256'] != previous['bands_sha256']:
+            raise ValueError('Same source editions produced different allocation results')
+    for region, previous_count in previous['tx_by_region'].items():
+        if status['tx_by_region'][region] < previous_count * .90:
+            raise ValueError(f'Review a decline of more than 10% in {region} transmitter rows')
     if (status['assignment_count'] < previous['assignment_count'] * .90
             or status['count'] < previous['count'] * .90):
         raise ValueError('Review a decline of more than 10% before publication')
+    if status['recovered_width'] > status['source_rows'] * .01:
+        raise ValueError('Review unusually high source repairs')
     if sum(status['skipped'].values()) > status['assignment_count'] * .01:
         raise ValueError('Review unusually high source rejections')
 

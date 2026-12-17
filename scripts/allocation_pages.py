@@ -3,6 +3,11 @@ from decimal import Decimal
 from html import escape as e
 import json
 
+if __package__:
+    from .refresh import check_accounting
+else:
+    from refresh import check_accounting
+
 BASE='https://coolcode.ca/spectrum-explorer/'
 SOURCE='https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/canadian-table-frequency-allocations-sf10759'
 SITES='https://ised-isde.canada.ca/site/spectrum-management-system/en/spectrum-management-system-data/download-sms-data'
@@ -33,7 +38,8 @@ def table(headings,rows):
 def write_allocations(stage):
     bands=json.loads((stage/'data/bands.json').read_text())
     status=json.loads((stage/'data/status.json').read_text())
-    if len({slug(b) for b in bands})!=status['count'] or len(bands)!=status['count'] or sum(map(total,bands))!=status['assignment_count']:
+    check_accounting(bands, status)
+    if len({slug(b) for b in bands}) != status['count']:
         raise ValueError('Allocation directory disagrees with the source totals')
     atlas_note=('<p>View records opens individual entries in Spectrum Atlas. It filters its own dated terrestrial extract '
                 'by transmit centre frequency, including the lower band edge and excluding the upper edge. '

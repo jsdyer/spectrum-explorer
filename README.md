@@ -38,7 +38,7 @@ The 2026 allocation table has 535 consecutive ranges. The December 1, 2026 terre
 
 The December file includes 944 rows with extra quotation marks in a location or antenna model or manufacturer. Recheck the complete set of 61 quoted fields, account for every extra comma, and validate the record ID, TX centre, province, coordinates and date before accepting a repair. The same test runs in Spectrum Atlas. A record without a TX centre cannot contribute to these band totals.
 
-Rows are placed by TX centre, including each band’s lower bound and excluding its upper. One site may publish multiple rows for technology, sector or frequency. Coordinate pairs are counted once within each province and band using the published positions. Missing or implausible coordinates do not contribute to that count. The Canadian allocation table covers services beyond this specific terrestrial licence file. A zero is a count in this extract. Spectrum utilization, interference, radio coverage and actual operation require different measurements. Consult ISED’s footnotes and authorization conditions for the specific service.
+Rows are placed by TX centre, including each band’s lower bound and excluding its upper. One site may publish multiple rows for technology, sector or frequency. Coordinate pairs are counted once within each province and band using the published positions. An assignment with missing or implausible coordinates stops the import for review. The Canadian allocation table covers services beyond this specific terrestrial licence file. A zero is a count in this extract. Spectrum utilization, interference, radio coverage and actual operation require different measurements. Consult ISED’s footnotes and authorization conditions for the specific service.
 
 ## From a band to a site
 
@@ -49,7 +49,15 @@ The selector and map share one province or territory. Both outgoing links use th
 
 [Canadian Table of Frequency Allocations](https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/canadian-table-frequency-allocations-sf10759) · [ISED terrestrial licence site file and field definitions](https://ised-isde.canada.ca/site/spectrum-management-system/en/spectrum-management-system-data/download-sms-data). Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
-The monthly import discovers ISED’s published allocation JSON and streams its terrestrial ZIP. Only aggregate counts reach the browser. The status file records malformed and unclassifiable row totals. To reuse a downloaded source archive, pass `--sites /path/to/Site_Data_Extract_FX.zip` to the importer.
+The monthly import discovers ISED’s published allocation JSON and streams its terrestrial ZIP. Only aggregate counts reach the browser. The [import totals](https://coolcode.ca/spectrum-explorer/data/status.json) include the extract date, uncompressed CSV size and SHA-256, accepted TX rows by region and all exclusions. To reuse a downloaded source archive, pass `--sites /path/to/Site_Data_Extract_FX.zip` to the importer.
+
+### Reconciling a terrestrial download
+
+In the December 1, 2026 file, 2,202,467 data rows = 2,202,317 transmit records + 114 receive-only records + 36 rows marked `#N/A` with no station details. The 944 repairs are already included in the transmit records. For example, a comma inside the name of an antenna model can create an extra column when the source adds stray quotes. Only the reviewed location and antenna patterns qualify for repair. The importer discards no other malformed rows.
+
+Keep `scripts/site_rows.py` identical to the Spectrum Atlas reader. Both check the 61 column names and order, strict CSV parsing, the record ID, region, change date, coordinates and frequencies. An unknown defect stops the run. Each build checks the regional counts, the total and the digest of the actual band data. For the same site edition, even one complete line missing from a valid ZIP changes the CSV digest and requires review. A new edition may legitimately differ. The importer stops for a decline above 10% in any region or the national total, or when exclusions or repairs exceed 1% of accepted rows or source rows respectively.
+
+A publisher could issue a shorter *new* edition without a control total. These checks cannot prove that every such omission was detected. Investigate a failed run against a fresh ISED download and the prior checked snapshot before updating a reviewed baseline. Confirm which rows changed in the source, rerun both importers and compare per-region TX counts with Spectrum Atlas, which also carries receive-only rows. Never lower a threshold solely to make the run pass. Raw contact fields stay out of version control.
 
 ## Development
 

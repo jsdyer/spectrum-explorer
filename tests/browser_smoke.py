@@ -110,6 +110,9 @@ def check_frequency_links(page, root_url):
 def check_radio(page,root):
     page.goto(root+"?mhz=145.8#lookup")
     expect(page.locator("#display")).to_have_text("145.8 MHz")
+    receipt = json.loads((ROOT / "dist/data/status.json").read_text())
+    expect(page.locator("#skips")).to_contain_text(f"{receipt['source_rows']:,} rows in the source file")
+    expect(page.locator("#skips a")).to_have_attribute("href", "./data/status.json")
     expect(page.locator("#follow a").first).to_have_attribute("href","https://coolcode.ca/satpasses/?site=surrey&norad=25544&view=radio")
     page.click('[data-mhz="14.2"]')
     expect(page.locator('#follow a[href*="auroratrace/"]')).to_be_visible()
