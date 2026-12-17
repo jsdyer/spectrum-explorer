@@ -19,8 +19,10 @@ import zipfile
 
 if __package__:
     from .site_rows import site_rows
+    from .authorization_counts import compile_sources
 else:
     from site_rows import site_rows
+    from authorization_counts import compile_sources
 
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -137,7 +139,7 @@ def check_release(bands, status, previous):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--sites',type=Path);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--sites',type=Path);p.add_argument('--authorizations',type=Path);args=p.parse_args()
     with network(SOURCE) as r: landing=html.unescape(r.read().decode())
     match=re.search(r'https://ised-isde\.canada\.ca/[^"\s]+/ctfa_table_(\d{4})\.json(?:\?open)?',landing)
     if not match:raise ValueError('Allocation feed missing')
@@ -149,7 +151,9 @@ def main():
         bands,status=compile_edition(table,archive,match[1],match[0])
     out=ROOT/'web/data'
     check_release(bands,status,json.loads((out/'status.json').read_text()))
-    for name,doc in [('bands',bands),('status',status)]: (out/(name+'.json')).write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':'))+'\n')
+    prior = json.loads((out/'authorizations.json').read_text()) if (out/'authorizations.json').exists() else None
+    authorizations = compile_sources(bands, args.authorizations, prior)
+    for name,doc in [('bands',bands),('status',status),('authorizations',authorizations)]: (out/(name+'.json')).write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':'))+'\n')
     print(status)
 
 if __name__=='__main__':main()

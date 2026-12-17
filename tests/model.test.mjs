@@ -35,3 +35,15 @@ test('Every province and territory has a public city preset with the same exact 
   assert.equal(u.hash,'#compare');
   assert.deepEqual(Object.fromEntries(u.searchParams),{province:'NS',lowKHz:'8.3',highKHz:'9',city:'halifax',km:'25'});
 });
+
+import {sourceTotal,chooseSource,hasRecords} from '../web/model.mjs';
+test('AM has broadcast records even when the terrestrial file has none',()=>{
+  const band={low:535,high:1605,label:'535 - 1605 kHz',services:'BROADCASTING',regions:{},authorizations:{broadcast:{NS:[8,7]}}};
+  assert.deepEqual(matching([band],'AM radio'),[0]);
+  assert.equal(chooseSource(band),'broadcast');
+  assert.equal(sourceTotal(band,'broadcast'),8);
+  assert.equal(sourceTotal(band,'terrestrial'),0);
+  assert.equal(hasRecords(band),true);
+  assert.equal(chooseSource(band,'terrestrial'),'terrestrial');
+  assert.equal(atlasURL('NS',band,'broadcast'),'https://coolcode.ca/spectrumatlas/?province=NS&lowKHz=535&highKHz=1605&kind=broadcast');
+});

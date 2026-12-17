@@ -29,7 +29,12 @@
     "annual spectrum fees",
     "MHz-pop",
     "Spectrum Atlas",
-    "transmitter map"
+    "transmitter map",
+    "AM radio",
+    "FM radio",
+    "broadcasting",
+    "aeronautical radio",
+    "maritime radio"
   ],
   "icon": "radio-tower",
   "url": "/spectrum-explorer/",
@@ -38,7 +43,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ISED supplies allocation bands, terrestrial licence-site totals, operating television assignments and historical 2021 spectrum auction results. Annual mobile fee examples use separately reviewed ISED schedules for 2026–27 and 2027–28.",
+    "detail": "ISED provides allocation bands, terrestrial and six radio authorization source counts, TV assignments and the 2021 auction. Annual mobile fees use separately reviewed ISED schedules.",
     "cadence": "Monthly",
     "probes": [
       {

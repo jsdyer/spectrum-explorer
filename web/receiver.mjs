@@ -1,6 +1,6 @@
 import {$,link} from './ui.mjs';
 import {receiverReadout} from './model.mjs?v=receiver';
-export function tune(band,khz,total){
+export function tune(band,khz,total,source){
   const state=receiverReadout(band,khz);
   $('receiver').hidden=!state;
   if(!state)return;
@@ -27,11 +27,10 @@ export function tune(band,khz,total){
       follow.append(link('Compare two coasts during a 2024 storm →','https://coolcode.ca/auroratrace/?night=2024-10-10&utc=2024-10-10T23%3A25Z#signals'));
     }
   }else if(total){
-    message='The terrestrial file has '+total.toLocaleString('en-CA')+(total===1?' transmitter record':' transmitter records')+' across this whole band. The count cannot tell you which transmitters are operating.';
+    message='The '+source+' source has '+total.toLocaleString('en-CA')+(total===1?' transmitter record':' transmitter records')+' across this whole band. The count cannot tell you which transmitters are operating.';
     follow.append(link('Map this band by province →','#sites'));
   }else{
-    message='No matching rows in the terrestrial licence file. Other services use different records, so this band could still be busy.';
-    if(khz>=88000&&khz<108000)message+=' This file does not list FM broadcast stations.';
+    message='No matching rows in the selected '+source+' source. Other services use different records, so this band could still be busy.';
     follow.append(link('See the published allocation →','#details'));
   }
   $('interpret').textContent=message;

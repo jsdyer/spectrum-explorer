@@ -15,7 +15,16 @@ export function locate(bands,value,unit) {
 }
 export function matching(bands,term) {
   const q=term.trim().toLowerCase();
+  if (/^(am|am radio|medium wave|mediumwave)$/.test(q)) return bands.map((b,i)=>[b,i]).filter(([b])=>b.low<1705&&b.high>525&&/BROADCASTING/i.test(b.services)).map(([,i])=>i);
   return bands.map((b,i)=>[b,i]).filter(([b])=>(b.services+' '+b.label).toLowerCase().includes(q)).map(([,i])=>i);
+}
+export const sourceLabels={terrestrial:'Terrestrial spectrum sites',broadcast:'Broadcasting (AM, FM, TV)',fixed:'Fixed radio',landmobile:'Land mobile',aero:'Aeronautical',maritime:'Maritime',satellite:'Satellite earth stations'};
+export function sourceRegions(band,kind) { return kind==='terrestrial'?band.regions:(band.authorizations?.[kind]||{}); }
+export function sourceTotal(band,kind) { return Object.values(sourceRegions(band,kind)).reduce((sum,[n])=>sum+n,0); }
+export const hasRecords=band=>Object.keys(sourceLabels).some(kind=>sourceTotal(band,kind)>0);
+export function chooseSource(band,requested='auto') {
+  if(Object.hasOwn(sourceLabels,requested))return requested;
+  return Object.keys(sourceLabels).find(kind=>sourceTotal(band,kind)>0)||'terrestrial';
 }
 export function counts(band,regions,metric) {
   return Object.keys(regions).map(k=>[k,...(band.regions[k]||[0,0])]).sort((a,b)=>b[1+metric]-a[1+metric]||regions[a[0]].localeCompare(regions[b[0]]));
@@ -42,8 +51,9 @@ export function bandPath(b) {
   return './bands/'+String(b.low).replace('.','p')+'-khz/';
 }
 
-export function atlasURL(province,band) {
+export function atlasURL(province,band,kind='terrestrial') {
   const query=new URLSearchParams({province,lowKHz:band.low,highKHz:band.high});
+  if(kind!=='terrestrial')query.set('kind',kind);
   return 'https://coolcode.ca/spectrumatlas/?'+query;
 }
 
@@ -55,8 +65,8 @@ export const cityExamples = {
   PE:['pe','Charlottetown'], QC:['qc','Montréal'], SK:['sk','Regina'], YT:['yt','Whitehorse']
 };
 
-export function cityAtlasURL(province,band) {
-  const url=new URL(atlasURL(province,band));
+export function cityAtlasURL(province,band,kind='terrestrial') {
+  const url=new URL(atlasURL(province,band,kind));
   url.searchParams.set('city',cityExamples[province][0]);
   url.searchParams.set('km','25');
   url.hash='compare';

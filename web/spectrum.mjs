@@ -1,5 +1,5 @@
 import {$,el} from './ui.mjs';
-import {lanes,viewport,atFraction,bandPath,locate} from './model.mjs';
+import {lanes,viewport,atFraction,bandPath,locate,hasRecords} from './model.mjs?v=services';
 
 const fmt=n=>n.toLocaleString('en-CA',{maximumSignificantDigits:14});
 const units=span=>span>=1e6?['GHz',1e6]:span>=1000?['MHz',1000]:span>=1?['kHz',1]:['Hz',.001];
@@ -11,8 +11,8 @@ const svgNode=(tag,attrs)=>{
 export function spectrum(data,onPick) {
   const maximum=data.at(-1).high;
   const full=[0,maximum];
-  const tracks=[['All bands',null,'#567184'],...lanes,['Licence rows',null,'#496c35']];
-  const flags=data.map(b=>[true,...lanes.map(([,re])=>re.test(b.services)),Object.values(b.regions).some(([n])=>n>0)]);
+  const tracks=[['All bands',null,'#567184'],...lanes,['TX records',null,'#496c35']];
+  const flags=data.map(b=>[true,...lanes.map(([,re])=>re.test(b.services)),hasRecords(b)]);
   let view=full,selected=0,index=0,drag=null;
   const span=()=>view[1]-view[0];
   const scale=(x,[a,b])=>1000*(x-a)/(b-a);

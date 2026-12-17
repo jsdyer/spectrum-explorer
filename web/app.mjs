@@ -1,12 +1,12 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
-import {frequencyKHz,toMHz,locate,matching,counts,bandPath,atlasURL,cityAtlasURL,cityExamples} from './model.mjs?v=regional';
-import {tune} from './receiver.mjs';
-import {spectrum} from './spectrum.mjs';
+import {frequencyKHz,toMHz,locate,matching,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=services';
+import {tune} from './receiver.mjs?v=services';
+import {spectrum} from './spectrum.mjs?v=services';
 let display,focusBand=true;
 const regions={BC:'British Columbia',NS:'Nova Scotia',AB:'Alberta',SK:'Saskatchewan',MB:'Manitoba',ON:'Ontario',QC:'Québec',NB:'New Brunswick',PE:'Prince Edward Island',NL:'Newfoundland and Labrador',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
 let data=[],i=0,region='BC',shapes={};
 let selectedKHz;
-const hasRecords=b=>Object.values(b.regions).some(([n])=>n>0);
+let activeKind='terrestrial',sourceDates={};
 const frequencyFormat = new Intl.NumberFormat('en-CA', {maximumSignificantDigits:15});
 
 function selectBandStart(index) {
@@ -42,13 +42,13 @@ function showRegion(rows,chosen) {
   $('atlas-count').textContent=num(n)+(n===1?' transmitter record at ':' transmitter records at ')+num(chosen[2])+(chosen[2]===1?' reported location in ':' reported locations in ')+regions[region];
   $('atlas-fill').style.width=share+'%';
   const pct=share>0 && share<.1 ? 'Under 0.1%' : share.toLocaleString('en-CA',{maximumFractionDigits:1})+'%';
-  $('atlas-share').textContent=total ? pct+' of '+num(total)+' Canadian terrestrial records in this band.' :
-    'No terrestrial records in this edition. Other services may use the band.';
-  $('atlas-open').href=atlasURL(region,band)+'#compare';
+  $('atlas-share').textContent=total ? pct+' of '+num(total)+' Canadian '+sourceLabels[activeKind]+' records in this band.' :
+    'No matching records in this source edition. Other sources may list records.';
+  $('atlas-open').href=atlasURL(region,band,activeKind)+'#compare';
   $('atlas-open').textContent='Map '+regions[region]+' in Spectrum Atlas →';
-  $('atlas-city').href=cityAtlasURL(region,band);
+  $('atlas-city').href=cityAtlasURL(region,band,activeKind);
   $('atlas-city').textContent='Map sites within 25 km of '+cityExamples[region][1];
-  $('share').href='?mhz='+encodeURIComponent(toMHz(selectedKHz))+(region==='BC'?'':'&province='+region);
+  $('share').href='?mhz='+encodeURIComponent(toMHz(selectedKHz))+(region==='BC'?'':'&province='+region)+($('record-source').value==='auto'?'':'&kind='+activeKind);
   $('sites').hidden=false;
 }
 
@@ -56,7 +56,7 @@ function mapSelection(rows,metric){
   const map=$('map');
   map.setAttribute('viewBox','0 0 '+shapes.width+' '+shapes.height);
   const info=()=>{
-    $('atlas-region').href=atlasURL(region,data[i]);
+    $('atlas-region').href=atlasURL(region,data[i],activeKind);
     $('atlas-region').textContent='Inspect individual records in '+regions[region]+' for '+data[i].label+' in Spectrum Atlas';
     $('region-page').href='./bands/regions/'+region.toLowerCase()+'/';
     $('region-page').textContent='Compare all bands in '+regions[region];
@@ -94,24 +94,32 @@ function draw(){
   $('band-width').textContent='Band width · '+frequencyFormat.format(data[i].high-data[i].low)+' kHz';
   showWavelength();
   const b=data[i];$('band').textContent=b.label;$('services').replaceChildren(...b.services.split(';').map(s=>el('li',s.trim())));
-  const metric=Number($('scale').value),rows=counts(b,regions,metric);
+  activeKind=chooseSource(b,$('record-source').value);
+  const metric=Number($('scale').value),rows=counts({...b,regions:sourceRegions(b,activeKind)},regions,metric);
+  $('active-source').textContent=sourceLabels[activeKind]+' · ISED extract '+sourceDates[activeKind];
+  $('source-breakdown').replaceChildren(...Object.entries(sourceLabels).map(([kind,label])=>{
+    const tr=el('tr'),td=el('td'),button=el('button',label);
+    button.type='button';button.setAttribute('aria-pressed',String(kind===activeKind));
+    button.onclick=()=>{$('record-source').value=kind;draw();};
+    td.append(button);tr.append(td,el('td',num(sourceTotal(b,kind))),el('td',sourceDates[kind]));return tr;
+  }));
   const total=rows.reduce((a,r)=>a+r[1],0);
-  tune(b,selectedKHz,total);
-  $('selection-count').textContent=num(total)+' terrestrial transmitter rows across the whole selected band. '+(total?'Open the allocation for regional counts.':'Other services may still use this band.');
+  tune(b,selectedKHz,total,sourceLabels[activeKind]);
+  $('selection-count').textContent=num(total)+' '+sourceLabels[activeKind]+' transmitter rows across the whole selected band. '+(total?'Open the allocation for regional counts.':'Other services may still use this band.');
   const mhz=toMHz(selectedKHz);
   $('reading').textContent=mhz+' MHz falls in the '+b.label+' band.';
   $('share').hidden=false;
   $('tx').textContent=num(total)+(total===1?' record':' records');
   $('count-note').textContent=total
     ? 'The map counts every row whose transmit centre frequency falls anywhere in this band. This summary cannot give a count at exactly '+mhz+' MHz.'
-    : 'No matching transmitter rows appear in this terrestrial licence file. The band may still be busy. For example, a zero at an FM frequency tells you nothing about which stations you can hear.';
+    : 'No matching transmitter rows appear in this selected source. Switch sources below; a zero does not establish that the band is unused.';
   $('site-count').textContent=num(rows.reduce((a,r)=>a+r[2],0))+' distinct coordinate pairs, summed across provinces and territories';
   mapSelection(rows,metric);
   $('rows').replaceChildren(...rows.map(([k,n,c])=>{
     const tr=el('tr'),name=el('td',regions[k]),bar=el('span',undefined,'bar');
     bar.style.width=100*(metric?c:n)/Math.max(1,rows[0][1+metric])+'%';name.replaceChildren(link(regions[k],'./bands/regions/'+k.toLowerCase()+'/'),bar);const records=el('td',num(n));
     if(n) {
-      const open=link('View records',atlasURL(k,b));
+      const open=link('View records',atlasURL(k,b,activeKind));
       open.setAttribute('aria-label','View records for '+regions[k]+' in Spectrum Atlas');
       records.append(el('br'),open);
     }
@@ -126,7 +134,13 @@ function findBand(){
   $('query').value='';$('record-filter').checked=false;populate();
 }
 async function start(){
- const [bands,s,geometry]=await Promise.all([load('bands'),load('status'),load('regions')]);data=bands;shapes=geometry;
+ const [bands,s,geometry,auth]=await Promise.all([load('bands'),load('status'),load('regions'),load('authorizations')]);data=bands;shapes=geometry;
+ if(auth.edges.length!==data.length||data.some((b,i)=>auth.edges[i][0]!==b.low||auth.edges[i][1]!==b.high))throw new Error('Authorization edition does not match allocations');
+ sourceDates.terrestrial=s.edition;
+ for(const [kind,source] of Object.entries(auth.sources))sourceDates[kind]=source.report.extractDate;
+ data.forEach((band,i)=>{band.authorizations=Object.fromEntries(Object.entries(auth.sources).map(([kind,source])=>[kind,source.bands[i]]));});
+ select('record-source',[['auto','Automatic (first source with records)'],...Object.entries(sourceLabels)]);
+ $('record-source').onchange=draw;
  display=spectrum(data,(x,k)=>{
    i=k;selectedKHz=x;
    $('unit').value='MHz';$('freq').value=toMHz(x);
@@ -140,8 +154,8 @@ async function start(){
  const recovered=s.recovered_width?' This includes '+num(s.recovered_width)+' rows with extra quotation marks in location or antenna text. Each had 61 fields after repair and passed the checks on key values.':'';
  $('skips').textContent='Of '+num(s.source_rows??s.assignment_count+excluded)+' rows in the source file, '+num(s.assignment_count)+' contributed to the transmitter totals.'+recovered+
    (excluded?' We excluded '+num(excluded)+' rows ('+reasons+').':'')+' Coordinate counts use distinct published pairs within each band and province or territory. ';
- $('skips').append(link('Check import totals by region (JSON)','./data/status.json'));
- $('coverage').textContent='This edition of ISED’s terrestrial licence file contributes rows to '+num(data.filter(hasRecords).length)+' of the '+num(data.length)+' Canadian allocation bands. Use the checkbox above to browse those bands.';
+ $('skips').append(link('Terrestrial import totals (JSON)','./data/status.json'),document.createTextNode(' · '),link('Authorization editions, exclusions and counts (JSON)','./data/authorizations.json'));
+ $('coverage').textContent='Together, the seven ISED source files have mapped transmitter rows in '+num(data.filter(hasRecords).length)+' of the '+num(data.length)+' Canadian allocation bands. Use the checkbox above to browse those bands.';
  $('record-filter').onchange=populate;
  $('example-frequency').hidden=false;
  for(const button of document.querySelectorAll('[data-mhz]')) button.onclick=()=>{
@@ -154,6 +168,7 @@ async function start(){
  $('lower').onclick=()=>choose(i-1);$('higher').onclick=()=>choose(i+1);
  select('atlas-province',Object.entries(regions).sort((a,b)=>a[1].localeCompare(b[1])));
  const params=new URLSearchParams(location.search);
+ if(Object.hasOwn(sourceLabels,params.get('kind')))$('record-source').value=params.get('kind');
  const province=params.get('province')?.toUpperCase();
  if(Object.hasOwn(regions,province))region=province;
  const linkedMHz = params.get('mhz');
