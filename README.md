@@ -5,8 +5,10 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Play [VE7SAR](https://coolcode.ca/spectrum-explorer/amateur-call-signs/?q=VE7SAR) in Morse code or try [145.800 MHz](https://coolcode.ca/spectrum-explorer/?mhz=145.8#lookup) and follow the ISS example to Satellite Pass. Try 3,550 MHz and choose Nova Scotia. See the region’s share of Canadian transmitter records, then map the band around Halifax in Spectrum Atlas. Choose a site there to follow its exact frequency back to the Canadian allocation. Try 100 MHz to see why a zero in one licence file can coexist with FM reception. Explore auction prices, annual mobile fees, tower consultation rules, television reception and amateur call signs.
+Play VE7SAR in Morse code or try 145.800 MHz and follow the ISS example to Satellite Pass. Try 3,550 MHz and choose Nova Scotia to map the band around Halifax in Spectrum Atlas. Select a transmitter there to check its frequency against the Canadian allocation.
 <!-- /coolcode:guide -->
+
+[Hear VE7SAR in Morse code](https://coolcode.ca/spectrum-explorer/amateur-call-signs/?q=VE7SAR) · [Explore 145.800 MHz](https://coolcode.ca/spectrum-explorer/?mhz=145.8#lookup)
 
 [Explore cell tower notices and Calgary application fees](https://coolcode.ca/spectrum-explorer/cell-tower-rules/). A fixed December 2026 example distinguishes ISED’s default process from the Calgary siting protocol. Recheck CPC-2-0-03 sections 4, 6 and 7 and Calgary’s linked schedule each year. Manual review updates the dated text, model, warning year and tests together. The page flags saved examples after 2026. These rules and prices are independent of the monthly spectrum refresh. Link parameters contain only height and the number of shared applications.
 
