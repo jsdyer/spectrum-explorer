@@ -1,6 +1,7 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
-import {frequencyKHz,toMHz,locate,matching,radioRange,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=radio-search';
-import {tune} from './receiver.mjs?v=services';
+import {frequencyKHz,toMHz,locate,matching,radioRange,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=band-plans';
+import {tune} from './receiver.mjs?v=band-plans';
+import {examples} from './amateur.mjs';
 import {spectrum} from './spectrum.mjs?v=services';
 let display,focusBand=true;
 const regions={BC:'British Columbia',NS:'Nova Scotia',AB:'Alberta',SK:'Saskatchewan',MB:'Manitoba',ON:'Ontario',QC:'Québec',NB:'New Brunswick',PE:'Prince Edward Island',NL:'Newfoundland and Labrador',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
@@ -48,7 +49,8 @@ function showRegion(rows,chosen) {
   $('atlas-open').textContent='Map '+regions[region]+' in Spectrum Atlas →';
   $('atlas-city').href=cityAtlasURL(region,band,activeKind);
   $('atlas-city').textContent='Map sites within 25 km of '+cityExamples[region][1];
-  $('share').href='?mhz='+encodeURIComponent(toMHz(selectedKHz))+(region==='BC'?'':'&province='+region)+($('record-source').value==='auto'?'':'&kind='+activeKind);
+  $('atlas-plan').hidden=$('amateur-plan').hidden;
+  $('share').href='?mhz='+encodeURIComponent(toMHz(selectedKHz))+(region==='BC'?'':'&province='+region)+($('record-source').value==='auto'?'':'&kind='+activeKind)+($('amateur-plan').hidden?'':'#lookup');
   $('sites').hidden=false;
 }
 
@@ -154,7 +156,7 @@ async function start(){
  sourceDates.terrestrial=s.edition;
  for(const [kind,source] of Object.entries(auth.sources))sourceDates[kind]=source.report.extractDate;
  data.forEach((band,i)=>{band.authorizations=Object.fromEntries(Object.entries(auth.sources).map(([kind,source])=>[kind,source.bands[i]]));});
- select('record-source',[['auto','Automatic (first source with records)'],...Object.entries(sourceLabels)]);
+ select('record-source',[['auto','Automatic (first with rows)'],...Object.entries(sourceLabels)]);
  $('record-source').onchange=draw;
  display=spectrum(data,(x,k)=>{
    i=k;selectedKHz=x;
@@ -173,6 +175,15 @@ async function start(){
  $('coverage').textContent='Together, the seven ISED source files have mapped transmitter rows in '+num(data.filter(hasRecords).length)+' of the '+num(data.length)+' Canadian allocation bands. Use the checkbox above to browse those bands.';
  $('record-filter').onchange=()=>populate();
  $('example-frequency').hidden=false;
+ select('plan-example', [['','Choose a frequency'], ...Array.from(examples,([khz,[name]])=>[String(khz),toMHz(khz)+' · '+name.replace('national ','')])]);
+ $('plan-example').options[0].disabled=true;
+ $('plan-example').onchange=event=>{
+   if (!event.target.value) return;
+   $('unit').value='MHz';
+   $('freq').value=toMHz(event.target.value);
+   findBand();
+ };
+ $('plan-picker').hidden=false;
  for(const button of document.querySelectorAll('[data-mhz]')) button.onclick=()=>{
    // A named broadcast preset must not inherit an unrelated dataset.
    if(button.dataset.radio){

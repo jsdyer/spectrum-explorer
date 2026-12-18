@@ -21,6 +21,12 @@ const radioRanges=[
     low:525,high:1705,example:600,broadcast:true,label:'AM broadcasting'},
   {names:['fm','fm radio','fm broadcast','fm broadcasting'],
     low:88000,high:108000,example:100000,broadcast:true,label:'FM radio · 88.1–107.9 MHz channel centres'},
+  {names:['ham','ham radio','amateur','amateur radio','rac','rac band plans','band plans'],
+    service:/amateur/i,example:146520,label:'Amateur services in the allocation table'},
+  {names:['2m','2 m','2 metre','2 metres','2 meter','2 meters','fm calling','simplex'],
+    low:144000,high:148000,example:146520,label:'2 m · 144–148 MHz'},
+  {names:['aprs'],low:144000,high:148000,example:144390,label:'2 m · APRS example'},
+  {names:['70cm','70 cm'],low:430000,high:450000,example:446000,label:'70 cm · 430–450 MHz'},
   {names:['shortwave','short wave','shortwave radio','short wave radio','hf'],
     low:3000,high:30000,example:6000,label:'Shortwave · 3–30 MHz, all services'},
   {names:['longwave','long wave','longwave radio','long wave radio','lf'],
@@ -33,6 +39,7 @@ export function radioRange(term){
 export function matching(bands,term) {
   const q=term.trim().toLowerCase();
   const range=radioRange(q);
+  if(range?.service)return bands.flatMap((b,i)=>range.service.test(b.services) ? [i] : []);
   if(range)return bands.flatMap((b,i)=>
     b.low<range.high && b.high>range.low && (!range.broadcast || /BROADCASTING/i.test(b.services)) ? [i] : []);
   return bands.map((b,i)=>[b,i]).filter(([b])=>(b.services+' '+b.label).toLowerCase().includes(q)).map(([,i])=>i);

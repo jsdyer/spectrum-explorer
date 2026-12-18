@@ -32,5 +32,6 @@ def render(data, source):
 <h2>Reading the counts</h2><p>Each individual call sign counts once in its recorded province or territory. A person can hold several call signs.
 An assignment can carry multiple qualification flags and contribute to multiple columns. Basic and Basic with Honours show the separate flags recorded by ISED.
 Sponsored club assignments and special-event calls are excluded. The extract gives no qualification dates.</p>
+<p>Compare the operator requirements for <a href="../../?mhz=146.52#lookup">146.520 MHz FM calling</a> and <a href="../../?mhz=14.1#lookup">14.100 MHz beacons</a> in the frequency lookup.</p>
 <p><a href="{escape(source)}">ISED data downloads and field definitions</a> · <a href="./counts.json">Download aggregate counts</a></p>
 <p><a href="../provincial-counts/">Individual and sponsored club assignment totals</a> · <a href="../">Club and special-event search</a> · <a href="https://coolcode.ca/spectrumatlas/">Spectrum Atlas</a></p></main></body></html>'''

@@ -101,6 +101,10 @@ def write_allocations(stage):
               +source_table+'<h2>Compare nearby allocations (terrestrial sites)</h2>'+table(['Band','Published wording','Licence rows'],adjacent)
               +'<h2>Compare regions (terrestrial sites)</h2><p>Choose a region to see where this band ranks there. Shares use the national row count for this band.</p>'
               +atlas_note+table(['Region','Licence rows','Distinct coordinates','Share'],rows))
+        if 'amateur' in b['services'].lower():
+            example = next((n for n in (14100, 50125, 144390, 146520, 446000) if b['low'] <= n < b['high']), b['low'])
+            mhz = decimal(Decimal(str(example))/1000)
+            body = f'<p><a href="../../?mhz={mhz}#lookup">Compare ISED qualifications and RAC operating guidance at {mhz} MHz</a></p>'+body
         if b['low'] < 3650000 and b['high'] > 3450000:
             body = '<p><a href="../../3500-mhz-auction/">Map what carriers paid for 3500 MHz spectrum in the 2021 auction</a></p>'+body
         page(slug(b)+'/',b['label']+' in Canada',f'Compare Canadian allocations and mapped transmitter records across seven ISED source files, including broadcasting and terrestrial sites.',body)

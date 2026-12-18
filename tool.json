@@ -1,7 +1,7 @@
 {
   "id": "spectrum-explorer",
   "title": "Spectrum Explorer",
-  "description": "Explore Canadian radio frequencies, compare regional transmitter counts and map sites in Spectrum Atlas. Check tower notices, auctions, TV and amateur radio.",
+  "description": "Look up Canadian radio allocations, compare amateur band plans and map transmitter records in Spectrum Atlas. Explore TV, tower notices and auctions.",
   "category": "liminal-tools",
   "tags": [
     "Canada",
@@ -10,6 +10,11 @@
     "ISED",
     "allocation",
     "amateur radio",
+    "RAC band plans",
+    "RBR-4",
+    "146.520 MHz",
+    "FM simplex",
+    "APRS",
     "qualifications",
     "call signs",
     "TV",
@@ -43,7 +48,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "ISED provides allocation bands, terrestrial and six radio authorization source counts, TV assignments and the 2021 auction. Annual mobile fees use separately reviewed ISED schedules.",
+    "detail": "ISED publishes allocations, licence records, TV data and auction results. Separate reviews cover annual fees, RBR-4 operator requirements and Radio Amateurs of Canada band plans.",
     "cadence": "Monthly",
     "probes": [
       {
