@@ -15,6 +15,7 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from television import calculate
+from call_signs_browser import check_call_signs
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -167,15 +168,68 @@ def check_band_plans(page, root):
     expect(page.locator("#plan-example")).to_have_value("146520")
 
 
+def check_twenty_metres(page, root):
+    for width in (320, 1280):
+        page.set_viewport_size({"width": width, "height": 860})
+        page.goto(root + "?mhz=14.2&province=NS#lookup")
+        expect(page.locator("#twenty-wavelength")).to_contain_text("14,200,000 Hz ≈ 21.11 m")
+        expect(page.locator("#twenty-edge")).to_have_text("14.250")
+        expect(page.locator("#plan-example")).to_have_value("14200")
+        expect(page.locator("#plan-tip")).to_contain_text("upper sideband")
+        expect(page.locator("#rule-source")).to_contain_text("item 12")
+        expect(page.locator("#rule-values")).to_contain_text("Max. bandwidth 6 kHz")
+        expect(page.locator("#use")).to_contain_text("AMATEUR-SATELLITE")
+        expect(page.locator("#interpret")).to_contain_text("whole allocation")
+        expect(page.locator("#share")).to_have_attribute("href", "?mhz=14.2&province=NS#lookup")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.click('[data-mhz="14.300"]')
+        expect(page.locator("#use")).to_have_text("ISED allocation · AMATEUR")
+        expect(page.locator("#plan-tip")).to_contain_text("upper sideband")
+        expect(page.locator("#rule-source")).to_contain_text("item 12")
+        expect(page.locator("#share")).to_have_attribute("href", "?mhz=14.3&province=NS#lookup")
+        page.click('[data-mhz="14.100"]')
+        expect(page.locator("#plan-title")).to_contain_text("beacons")
+        page.fill("#freq", "14350")
+        page.select_option("#unit", "kHz")
+        expect(page.locator("#copy")).to_be_hidden()
+        page.press("#freq", "Enter")
+        expect(page.locator("#twenty-metres")).to_be_hidden()
+        expect(page.locator("#amateur-plan")).to_be_hidden()
+        page.fill("#query", "20-metre band")
+        expect(page.locator("#bands option")).to_have_count(2)
+        expect(page.locator("#display")).to_have_text("14.2 MHz")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.select_option("#record-source", "landmobile")
+    expected = root + "?mhz=14.2&province=NS&kind=landmobile#lookup"
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{writeText:async url=>window.copied=url}})")
+    page.click("#copy")
+    expect(page.locator("#copy-status")).to_have_text("Link copied")
+    assert page.evaluate("window.copied") == expected
+    page.evaluate("delete navigator.clipboard")
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value:undefined})")
+    page.click("#copy")
+    expect(page.locator("#copy-url")).to_have_value(expected)
+    page.goto(expected)
+    expect(page.locator("#atlas-province")).to_have_value("NS")
+    expect(page.locator("#record-source")).to_have_value("landmobile")
+    expect(page.locator("#display")).to_have_text("14.2 MHz")
+    page.fill("#query", "FM radio")
+    expect(page.locator("#active-source")).to_contain_text("Broadcasting")
+    page.goto(root + "?mhz=50.07#lookup")
+    expect(page.locator("#plan-title")).to_contain_text("CW and beacons")
+    expect(page.locator("#rule-source")).to_contain_text("item 17")
+
+
 def check_radio(page,root):
     page.goto(root+"?mhz=145.8#lookup")
     expect(page.locator("#display")).to_have_text("145.8 MHz")
     receipt = json.loads((ROOT / "dist/data/status.json").read_text())
     expect(page.locator("#skips")).to_contain_text(f"{receipt['source_rows']:,} rows in the source file")
     expect(page.locator('#skips a[href="./data/status.json"]')).to_have_attribute("href", "./data/status.json")
-    expect(page.locator("#follow a").first).to_have_attribute("href","https://coolcode.ca/satpasses/?site=surrey&norad=25544&view=radio")
+    expect(page.locator("#follow a").first).to_have_attribute("href","https://coolcode.ca/satpasses/?site=surrey&norad=25544&view=radio&pass=high")
     page.click('[data-mhz="14.2"]')
-    expect(page.locator('#follow a[href*="auroratrace/"]')).to_be_visible()
+    expect(page.locator('#follow a[href*="auroratrace/"]')).to_have_attribute("href", "https://coolcode.ca/auroratrace/?night=2024-10-10&utc=2024-10-10T23%3A25Z&view=hour#signals")
+    expect(page.locator('#follow a[href*="amateur-call-signs/"]')).to_have_attribute("href", "./amateur-call-signs/?q=VE7SAR#station")
     page.click(".club-path")
     expect(page.locator('#call')).to_have_text('VE7SAR')
     expect(page.locator('#name')).to_contain_text('SURREY')
@@ -209,6 +263,7 @@ def check_radio(page,root):
     expect(page.locator('#status')).to_contain_text('unknown record type or date')
     page.click('#clear')
     expect(page.locator('#call')).to_have_text('VE7SAR')
+    check_call_signs(page,root)
 
 
 def check_spectrum(page, root_url):
@@ -375,6 +430,7 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 check_radio_search(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
+                check_twenty_metres(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_band_plans(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_radio(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_spectrum(page, f"http://127.0.0.1:{server.server_port}/example-tool/")

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-16",
+  "checked": "2026-12-18",
   "rows": [
     {
       "area": "Alberta",
@@ -12,21 +12,21 @@
     },
     {
       "area": "British Columbia",
-      "individual": 21966,
-      "a": 9014,
+      "individual": 21969,
+      "a": 9013,
       "b": 1606,
       "c": 4280,
       "d": 6307,
-      "e": 12952
+      "e": 12956
     },
     {
       "area": "Manitoba",
-      "individual": 2409,
+      "individual": 2410,
       "a": 1230,
       "b": 195,
       "c": 599,
       "d": 760,
-      "e": 1179
+      "e": 1180
     },
     {
       "area": "New Brunswick",
@@ -75,30 +75,30 @@
     },
     {
       "area": "Ontario",
-      "individual": 25526,
-      "a": 12959,
+      "individual": 25530,
+      "a": 12962,
       "b": 2736,
       "c": 8115,
       "d": 10474,
-      "e": 12567
+      "e": 12568
     },
     {
       "area": "Prince Edward Island",
-      "individual": 386,
+      "individual": 387,
       "a": 226,
       "b": 56,
       "c": 147,
       "d": 189,
-      "e": 160
+      "e": 161
     },
     {
       "area": "Quebec",
-      "individual": 20107,
-      "a": 9021,
+      "individual": 20114,
+      "a": 9022,
       "b": 1467,
-      "c": 4157,
-      "d": 6067,
-      "e": 11086
+      "c": 4158,
+      "d": 6072,
+      "e": 11092
     },
     {
       "area": "Saskatchewan",

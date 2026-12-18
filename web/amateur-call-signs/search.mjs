@@ -1,6 +1,6 @@
 import {$,el} from '../ui.mjs';
-import {prettyDate,event,validRange,selectRows,dateOK} from './radio.mjs';
-import {player} from './player.mjs';
+import {prettyDate,event,validRange,selectRows,dateOK} from './radio.mjs?v=cw2';
+import {player} from './player.mjs?v=cw2';
 const CLUB='Sponsored club', EVENT='Special event', size=25;
 const format=n=>n.toLocaleString('en-CA');
 const describe=r=>event(r)
@@ -19,22 +19,22 @@ async function start(){
   facet.add(new Option('Special events',EVENT));
   $('events').textContent='Events on '+prettyDate(data.checked);
   $('headings').replaceChildren(...['Call sign or prefix','Club or event','City or event dates'].map(s=>el('th',s)));
-  $('quick').hidden=false;
+  $('filters').hidden=$('quick').hidden=false;
   function setCard(r){
     current=r;
     $('station').hidden=!r;
-    audio.stop();
-    if(!r)return;
+    if(!r){audio.stop();return;}
     $('call').textContent=r[0];
     $('kind').textContent=event(r)?'Special event · Call or prefix':'Sponsored club';
     $('name').textContent=r[2];
+    $('beacon').hidden=!(r[0]==='VE7SAR'&&r[1]===CLUB&&r[3].toUpperCase()==='SURREY'&&r[4]==='BC');
     $('place').textContent=describe(r);
     $('near').hidden=!r[3]||event(r);
     $('near').textContent='Clubs in '+r[3];
     $('near').onclick=()=>reset([r[3],r[4]].join(' '),CLUB);
     const link=new URLSearchParams({q:r[0],facet:r[1]});
     if(event(r) && validRange(r))link.set('on',r[5]);
-    $('permalink').href='?'+link;
+    $('permalink').href='?'+link+'#station';
     audio.select(r[0]);
   }
   function draw(){
@@ -48,13 +48,13 @@ async function start(){
         setCard(r);
         for(const other of body.rows)other.classList.toggle('picked',other===tr);
         $('station').scrollIntoView({block:'nearest'});
-        $('listen').focus({preventScroll:true});
+        ($('sound-controls').hidden?$('call'):$('listen')).focus({preventScroll:true});
       };
       first.append(button,el('small',event(r)?'Event':'Club'));
       tr.append(first,name,place);body.append(tr);
     }
     $('status').textContent=found.length
-      ?format(found.length)+(found.length===1?' match':' matches · '+(page*size+1)+'–'+Math.min((page+1)*size,found.length))+' · Choose a call to hear it.'
+      ?format(found.length)+(found.length===1?' match':' matches · '+(page*size+1)+'–'+Math.min((page+1)*size,found.length))+' · Choose a call to see its Morse code.'
       :'No matches. Try a shorter name or clear your filters. Personal calls are excluded.';
     $('prev').disabled=(page===0);$('next').disabled=((page+1)*size>=found.length);
     $('prev').parentElement.hidden=found.length<=size;
@@ -91,7 +91,7 @@ async function start(){
     history.replaceState(null,'',location.pathname+(request.size?'?'+request:''));
   };
   function changed(){
-    if(location.search)history.replaceState(null,'',location.pathname);
+    if(location.search||location.hash==='#station')history.replaceState(null,'',location.pathname);
     search();
   }
   query.oninput=facet.onchange=on.onchange=changed;
@@ -115,5 +115,7 @@ async function start(){
   facet.value=date?EVENT:kind;
   on.value=date;
   search();
+  // A fragment can be resolved before the records arrive and reveal this card.
+  if(location.hash==='#station'&&current)$('station').scrollIntoView();
 }
-start().catch(()=>{$('status').textContent='Could not load the index. Reload or check the official ISED downloads below.';});
+start().catch(()=>{$('status').textContent='Could not load the index. Showing a saved example. Reload or check the ISED downloads below.';});

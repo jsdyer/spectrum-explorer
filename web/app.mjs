@@ -1,12 +1,12 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
-import {frequencyKHz,toMHz,locate,matching,radioRange,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=band-plans';
-import {tune} from './receiver.mjs?v=band-plans';
-import {examples} from './amateur.mjs';
-import {spectrum} from './spectrum.mjs?v=services';
+import {frequencyKHz,toMHz,locate,matching,radioRange,twentyMetres,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=twenty-metres';
+import {tune} from './receiver.mjs?v=twenty-metres';
+import {examples} from './amateur.mjs?v=twenty-metres';
+import {spectrum} from './spectrum.mjs?v=twenty-metres';
 let display,focusBand=true;
 const regions={BC:'British Columbia',NS:'Nova Scotia',AB:'Alberta',SK:'Saskatchewan',MB:'Manitoba',ON:'Ontario',QC:'Québec',NB:'New Brunswick',PE:'Prince Edward Island',NL:'Newfoundland and Labrador',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
 let data=[],i=0,region='BC',shapes={};
-let selectedKHz;
+let selectedKHz,twenty;
 let activeKind='terrestrial',sourceDates={};
 const frequencyFormat = new Intl.NumberFormat('en-CA', {maximumSignificantDigits:15});
 
@@ -34,6 +34,27 @@ function showWavelength() {
     length.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('wavelength').textContent='299,792,458 m/s ÷ '+frequencyFormat.format(hz)+' Hz ≈ '+display+' '+unit;
 }
+function resetCopy() {
+  $('copy-status').textContent='';
+  $('copy-url').hidden=true;
+  $('copy-url').value='';
+}
+async function copyFrequency(){
+  const url=$('share').href;
+  resetCopy();
+  try {
+    await navigator.clipboard.writeText(url);
+    if ($('share').href===url) $('copy-status').textContent='Link copied';
+  } catch {
+    // Permissions and embedded browsers can prevent direct clipboard use.
+    if ($('share').href!==url) return;
+    $('copy-status').textContent='Copy the selected link below.';
+    const fallback=$('copy-url');
+    fallback.hidden=false;
+    fallback.value=url;
+    fallback.select();
+  }
+}
 function showRegion(rows,chosen) {
   const band=data[i], total=rows.reduce((sum,r)=>sum+r[1],0), n=chosen[1];
   const share=total ? 100*n/total : 0;
@@ -50,6 +71,7 @@ function showRegion(rows,chosen) {
   $('atlas-city').href=cityAtlasURL(region,band,activeKind);
   $('atlas-city').textContent='Map sites within 25 km of '+cityExamples[region][1];
   $('atlas-plan').hidden=$('amateur-plan').hidden;
+  resetCopy();
   $('share').href='?mhz='+encodeURIComponent(toMHz(selectedKHz))+(region==='BC'?'':'&province='+region)+($('record-source').value==='auto'?'':'&kind='+activeKind)+($('amateur-plan').hidden?'':'#lookup');
   $('sites').hidden=false;
 }
@@ -89,10 +111,14 @@ function populate(searchChanged=false){
   const example=range && locate(data,range.example,'kHz');
   if(searchChanged && range && found.includes(example)){
     i=example;selectedKHz=range.example;focusBand=true;
+    if (range.broadcast) setBroadcastSource(data[i]);
     $('unit').value=selectedKHz<1000?'kHz':'MHz';
     $('freq').value=selectedKHz<1000?selectedKHz:toMHz(selectedKHz);
   }else if(!found.includes(i))selectBandStart(found[0]);
   $('bands').value=i;draw();
+}
+function setBroadcastSource(band){
+  $('record-source').value=chooseSource(band)==='broadcast'?'auto':'broadcast';
 }
 function choose(newIndex){
   selectBandStart(newIndex);$('query').value='';$('record-filter').checked=false;populate();
@@ -114,7 +140,7 @@ function draw(){
     td.append(button);tr.append(td,el('td',num(sourceTotal(b,kind))),el('td',sourceDates[kind]));return tr;
   }));
   const total=rows.reduce((a,r)=>a+r[1],0);
-  tune(b,selectedKHz,total,sourceLabels[activeKind]);
+  tune(b,selectedKHz,total,sourceLabels[activeKind],twenty);
   if(!total && hasRecords(b)){
     const other=chooseSource(b), count=sourceTotal(b,other);
     const switchSource=el('button','Show '+num(count)+' '+(count===1?'record':'records')+' in '+sourceLabels[other]+' for this band');
@@ -124,8 +150,10 @@ function draw(){
   }
   $('selection-count').textContent=num(total)+' '+sourceLabels[activeKind]+' transmitter rows across the whole selected band. '+(total?'Open the allocation for regional counts.':'Other services may still use this band.');
   const mhz=toMHz(selectedKHz);
-  $('reading').textContent=mhz+' MHz falls in the '+b.label+' band.';
-  $('share').hidden=false;
+  const range=twenty && selectedKHz>=twenty.low && selectedKHz<twenty.high
+    ? toMHz(b.low).toFixed(3)+'–'+toMHz(b.high).toFixed(3)+' MHz' : b.label;
+  $('reading').textContent=mhz+' MHz falls in the '+range+' band.';
+  $('copy').hidden=$('share').hidden=false;
   $('tx').textContent=num(total)+(total===1?' record':' records');
   $('count-note').textContent=total
     ? 'The map counts every row whose transmit centre frequency falls anywhere in this band. This summary cannot give a count at exactly '+mhz+' MHz.'
@@ -150,12 +178,19 @@ function findBand(){
   focusBand=true;i=n;selectedKHz=frequencyKHz($('freq').value,$('unit').value);
   $('query').value='';$('record-filter').checked=false;populate();
 }
+function revealResult(){
+  const receiver=$('receiver');
+  if (matchMedia('(max-width:820px)').matches && receiver.getBoundingClientRect().top<0)
+    receiver.scrollIntoView({block:'start'});
+}
 async function start(){
  const [bands,s,geometry,auth]=await Promise.all([load('bands'),load('status'),load('regions'),load('authorizations')]);data=bands;shapes=geometry;
  if(auth.edges.length!==data.length||data.some((b,i)=>auth.edges[i][0]!==b.low||auth.edges[i][1]!==b.high))throw new Error('Authorization edition does not match allocations');
  sourceDates.terrestrial=s.edition;
  for(const [kind,source] of Object.entries(auth.sources))sourceDates[kind]=source.report.extractDate;
  data.forEach((band,i)=>{band.authorizations=Object.fromEntries(Object.entries(auth.sources).map(([kind,source])=>[kind,source.bands[i]]));});
+ twenty=twentyMetres(data);
+ $('copy').onclick=copyFrequency;
  select('record-source',[['auto','Automatic (first with rows)'],...Object.entries(sourceLabels)]);
  $('record-source').onchange=draw;
  display=spectrum(data,(x,k)=>{
@@ -182,20 +217,19 @@ async function start(){
    $('unit').value='MHz';
    $('freq').value=toMHz(event.target.value);
    findBand();
+   revealResult();
  };
  $('plan-picker').hidden=false;
  for(const button of document.querySelectorAll('[data-mhz]')) button.onclick=()=>{
    // A named broadcast preset must not inherit an unrelated dataset.
-   if(button.dataset.radio){
-     const b=data[locate(data,button.dataset.mhz,'MHz')];
-     $('record-source').value=chooseSource(b)==='broadcast'?'auto':'broadcast';
-   }
+   if(button.dataset.radio) setBroadcastSource(data[locate(data,button.dataset.mhz,'MHz')]);
    const khz=frequencyKHz(button.dataset.mhz,'MHz');
    $('unit').value=khz<1000?'kHz':'MHz';
    $('freq').value=khz<1000?khz:button.dataset.mhz;
    findBand();
+   revealResult();
  };
- const pending=()=>{$('notice').classList.add('problem');$('notice').textContent='Select Find band to update the results below.';};
+ const pending=()=>{resetCopy();$('copy').hidden=$('share').hidden=true;$('notice').classList.add('problem');$('notice').textContent='Select Find band to update the results below.';};
  $('freq').oninput=pending;$('unit').onchange=pending;
  $('query').oninput=()=>populate(true);$('find').onclick=findBand;$('freq').onkeydown=e=>{if(e.key==='Enter')findBand();};
  $('bands').onchange=()=>{selectBandStart(Number($('bands').value));draw();};$('scale').onchange=draw;

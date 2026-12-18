@@ -23,6 +23,8 @@ const radioRanges=[
     low:88000,high:108000,example:100000,broadcast:true,label:'FM radio · 88.1–107.9 MHz channel centres'},
   {names:['ham','ham radio','amateur','amateur radio','rac','rac band plans','band plans'],
     service:/amateur/i,example:146520,label:'Amateur services in the allocation table'},
+  {names:['20m','20 m','20 metre','20 metres','20 meter','20 meters','20 m band','20m band','20 metre band','20 meter band'],
+    low:14000,high:14350,example:14200,label:'20 m · 14.000–14.350 MHz'},
   {names:['2m','2 m','2 metre','2 metres','2 meter','2 meters','fm calling','simplex'],
     low:144000,high:148000,example:146520,label:'2 m · 144–148 MHz'},
   {names:['aprs'],low:144000,high:148000,example:144390,label:'2 m · APRS example'},
@@ -43,6 +45,16 @@ export function matching(bands,term) {
   if(range)return bands.flatMap((b,i)=>
     b.low<range.high && b.high>range.low && (!range.broadcast || /BROADCASTING/i.test(b.services)) ? [i] : []);
   return bands.map((b,i)=>[b,i]).filter(([b])=>(b.services+' '+b.label).toLowerCase().includes(q)).map(([,i])=>i);
+}
+// Only show the two-service comparison while the loaded allocation table
+// supports it. A new edition can move the breakpoint or change the services.
+export function twentyMetres(bands) {
+  const {low, high}=radioRange('20 m');
+  const matchingBands=matching(bands,'20 m').map(i=>bands[i]);
+  const [lower,upper]=matchingBands;
+  if (matchingBands.length!==2 || lower.low!==low || lower.high!==upper.low || upper.high!==high ||
+    lower.services!=='AMATEUR; AMATEUR-SATELLITE' || upper.services!=='AMATEUR') return null;
+  return {low, high, split:upper.low, splitPercent:100*(upper.low-low)/(high-low)};
 }
 export const sourceLabels={terrestrial:'Terrestrial spectrum sites',broadcast:'Broadcasting (AM, FM, TV)',fixed:'Fixed radio',landmobile:'Land mobile',aero:'Aeronautical',maritime:'Maritime',satellite:'Satellite earth stations'};
 export function sourceRegions(band,kind) { return kind==='terrestrial'?band.regions:(band.authorizations?.[kind]||{}); }

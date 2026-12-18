@@ -1,6 +1,6 @@
 {
-  "checked": "2026-12-16",
-  "total": 92404,
+  "checked": "2026-12-18",
+  "total": 92420,
   "rows": [
     {
       "area": "Alberta",
@@ -9,12 +9,12 @@
     },
     {
       "area": "British Columbia",
-      "individual": 21966,
+      "individual": 21969,
       "club": 813
     },
     {
       "area": "Manitoba",
-      "individual": 2409,
+      "individual": 2410,
       "club": 124
     },
     {
@@ -44,17 +44,17 @@
     },
     {
       "area": "Ontario",
-      "individual": 25526,
+      "individual": 25530,
       "club": 879
     },
     {
       "area": "Prince Edward Island",
-      "individual": 386,
+      "individual": 387,
       "club": 32
     },
     {
       "area": "Quebec",
-      "individual": 20107,
+      "individual": 20114,
       "club": 501
     },
     {

@@ -1,6 +1,6 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=band-plans"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=twenty-metres"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/spectrum-explorer/">
-<link rel="stylesheet" href="./receiver.css?v=band-plans"></head><body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to explorer</a><header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Source &amp; guide</a></nav><div class="hero"><div><p class="over">Canada · ISED frequency allocations</p><h1>{{TITLE}}</h1>
+<link rel="stylesheet" href="./receiver.css?v=twenty-metres"></head><body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to explorer</a><header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Source &amp; guide</a></nav><div class="hero"><div><p class="over">Canada · ISED frequency allocations</p><h1>{{TITLE}}</h1>
 <p class="intro">Enter a frequency to see its wavelength and which services share the band.</p></div>
 <a class="club-path" href="./amateur-call-signs/"><span>Amateur radio</span>Find a call sign →<small>Hear VE7SAR in Morse code</small></a></div>
 </header><main id="main">
@@ -10,17 +10,31 @@
 
 <label>Frequency<input id="freq" type="number" step="any" min="0" value="3550" inputmode="decimal"></label><label>Unit<select id="unit"><option>kHz</option><option selected>MHz</option><option>GHz</option></select></label><button id="find">Find band</button></div><div class="buttons examples" id="example-frequency" hidden><button data-mhz="146.52">FM calling · 146.520 MHz</button>
 <button data-mhz="145.8">ISS · 145.8 MHz</button>
-<button data-mhz="14.2">HF · 14.2 MHz</button>
+<button data-mhz="14.2">20 m · 14.2 MHz</button>
 <button data-mhz="52">Amateur · 52 MHz</button><button data-radio="am" data-mhz="0.6">AM · 600 kHz</button><button data-radio="fm" data-mhz="100">FM · 100 MHz</button><button data-mhz="3550">Mobile · 3550 MHz</button><button data-mhz="0.02">Time signals · 20 kHz</button><button data-mhz="1420">Radio astronomy · 1.42 GHz</button></div>
 <label id="plan-picker" hidden>Amateur radio examples (MHz)<select id="plan-example"></select></label>
-<div id="service-search"><label class="grow">Search services or radio bands<input id="query" type="search" placeholder="AM, FM, 2 m, APRS, amateur…"></label><label class="grow">Browse matching bands<select id="bands"></select></label>
-<label>Source for counts and maps<select id="record-source"></select></label><label class="with-records"><input type="checkbox" id="record-filter"> Only bands with mapped transmitter records</label>
-</div><p id="notice" role="status"></p>
-<div class="reading"><p id="reading" aria-live="polite"></p><a id="share" hidden>Link to this frequency</a></div>
+<section id="twenty-metres" aria-labelledby="twenty-title" hidden>
+<div class="twenty-header"><h3 id="twenty-title">20 m · Canadian allocations</h3><span>MHz</span></div>
+<div class="twenty-track" aria-hidden="true">
+<div><span>Amateur</span></div><div><span>Amateur-satellite</span></div>
+<i id="twenty-marker"></i>
+</div>
+<div class="twenty-scale" aria-hidden="true"><span>14.000</span><span id="twenty-edge"></span><span>14.350</span></div>
+<p id="twenty-description"></p>
+<div class="twenty-choices" role="group" aria-label="Compare frequencies in the 20 metre band">
+<button type="button" data-mhz="14.100">14.100<small>Beacons</small></button>
+<button type="button" data-mhz="14.200">14.200<small>Voice</small></button>
+<button type="button" data-mhz="14.300">14.300<small>Voice</small></button>
+</div>
+<div class="twenty-formula">Free-space wavelength<span id="twenty-wavelength"></span></div>
+</section>
+<p id="notice" role="status"></p>
+<div class="reading"><p id="reading" aria-live="polite"></p><a id="share" hidden>Link to this frequency</a><button id="copy" type="button" hidden>Copy link</button><span id="copy-status" role="status"></span>
+<input id="copy-url" aria-label="Frequency link to copy" readonly hidden></div>
 </div>
 <div id="receiver" hidden>
 <div class="screen">
-<div class="dial-top"><span>Selected frequency</span><span id="wave-value"></span></div>
+<div class="dial-top"><span>Selected frequency</span><span><span id="wave-label">Free-space </span><span id="wave-value"></span></span></div>
 <div id="display"></div>
 <div class="ruler" aria-hidden="true"><i id="needle"></i></div>
 <div class="edges"><span id="left-edge"></span><span id="right-edge"></span></div>
@@ -40,12 +54,16 @@
 <p id="rule-values"></p>
 <p id="two-metre-split" hidden>The 2026 table splits this band at 146 MHz. Amateur satellites share the lower half. The same qualification applies across both halves.</p>
 <a id="rule-source"></a>
+<p class="rule-check">Check your privileges and the edges of the full signal before transmitting.</p>
 </div>
 </section>
 <p id="interpret"></p>
 <div id="follow"></div>
 <a href="#spectrum">Explore the chart ↓</a> <a href="#details">Read the allocation ↓</a>
 </div></div>
+</div>
+<div id="service-search"><label class="grow">Search services or radio bands<input id="query" type="search" placeholder="20 m, 2 m, AM, FM, APRS…"></label><label class="grow">Browse matching bands<select id="bands"></select></label>
+<label>Source for counts and maps<select id="record-source"></select></label><label class="with-records"><input type="checkbox" id="record-filter"> Only bands with mapped transmitter records</label>
 </div>
 </section>
 <p class="meta" role="status" id="status">Loading the source edition…</p>
@@ -77,7 +95,7 @@
 <div class="cols" id="details"><section class="card"><p class="meta">What Canada lists for this band</p><h2 id="band"></h2><ul id="services"></ul><p id="band-width"></p><a id="details-link">Compare adjacent bands and all regional counts</a><p class="quiet">Service names in ALL CAPS have primary status. Mixed case marks secondary services. Bracketed numbers refer to conditions in the Canadian table. Check the applicable rules before transmitting.</p><p><a id="allocation-file" href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/canadian-table-frequency-allocations-sf10759">ISED allocation data</a> · <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/canadian-table-frequency-allocations-sf10759">Read the footnotes</a></p>
 <h3>Free-space wavelength</h3><p id="wavelength"></p><p class="quiet">Calculated from the selected frequency and the <a href="https://www.nist.gov/si-redefinition/definitions-si-base-units">SI speed of light in vacuum</a>.</p><div class="buttons"><button id="lower">Lower band</button><button id="higher">Higher band</button></div></section><section class="card"><h2>Records across the whole band</h2><p id="active-source" class="quiet"></p><p id="tx" class="metric"></p><p id="site-count"></p><p id="count-note"></p><p class="quiet">A single location can have many records. A coordinate pair identifies a reported position. It cannot tell us how many towers stand there or which signals you can receive.</p><h3>Compare source files</h3><p class="quiet">Select a source to map it. Counts are separate; rows can overlap across files and are not a unique transmitter total.</p><div class="scroll"><table><thead><tr><th>Source</th><th>TX records</th><th>Edition</th></tr></thead><tbody id="source-breakdown"></tbody></table></div><p id="coverage"></p><a id="atlas-details" href="#sites">Compare regions for this band →</a></section></div>
 <section class="box"><div class="row"><h2 id="regional-map">Where are the records?</h2><label>Rank regions by<select id="scale"><option value="0">Transmitter records</option><option value="1">Distinct coordinates</option></select></label></div><p>Choose a region to compare its bands, or select <strong>View records</strong> to open individual entries in Spectrum Atlas. Atlas filters the selected dated ISED source by transmit centre frequency, including the lower edge and excluding the upper edge. Editions and record filters can differ, so totals may disagree.</p><div class="region-layout"><div class="map-wrap"><svg id="map" role="group" aria-label="Select a province or territory"></svg><p id="mapDetail" aria-live="polite"></p><p><a id="atlas-region"></a></p><a id="region-page"></a><p class="quiet">Select a region to see its counts. Darker shading means a higher count within this band. A zero means the file has no matching records for that measure. Boundaries from <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>.</p></div><div class="scroll"><table><thead><tr><th>Province or territory</th><th>Records</th><th>Coordinates</th></tr></thead><tbody id="rows"></tbody></table></div></div></section>
-<details><summary>Methods, frequencies and source editions</summary><p>Allocation services and footnote numbers follow ISED’s Canadian table. Capitalization follows the published priority convention. For shared boundaries this explorer includes the lower limit and excludes the upper. Counts cover the terrestrial spectrum-licence file and six radio authorization files, filtered to mapped TX rows with recognized Canadian regions. Receive-only rows and missing coordinates are not counted. The chart does not measure reception or live radio activity. Underlying authorizations, signal strength, band occupancy and whether a transmitter was operating cannot be inferred from these counts.</p><p>Amateur radio references reviewed 17 December 2026. The <a href="https://www.rac.ca/operating/bandplans/">Radio Amateurs of Canada plans</a> suggest operating practices. The examples highlight selected channels. Check local coordination. ISED’s RBR-4 Schedule I (issue 3, July 2022) lists Canadian qualifications and maximum signal bandwidths. Recommended channel widths may be narrower than these limits. The lookup compares one frequency with the listed ranges or exact channel centres. It cannot check an entire signal against band edges or determine your privileges. Check your certificate and current ISED rules, including power and interference limits. The monthly data refresh does not revise these references.</p>
+<details><summary>Methods, frequencies and source editions</summary><p>Allocation services and footnote numbers follow ISED’s Canadian table. Capitalization follows the published priority convention. For shared boundaries this explorer includes the lower limit and excludes the upper. Counts cover the terrestrial spectrum-licence file and six radio authorization files, filtered to mapped TX rows with recognized Canadian regions. Receive-only rows and missing coordinates are not counted. These files do not list every amateur station. The chart does not measure reception or live radio activity. Underlying authorizations, signal strength, band occupancy and whether a transmitter was operating cannot be inferred from these counts.</p><p>Amateur radio references reviewed 17 December 2026. The <a href="https://www.rac.ca/operating/bandplans/">Radio Amateurs of Canada plans</a> suggest operating practices. The 20 m notes follow the June 2023 chart. We checked the 20 m, 6 m beacon and 2 m satellite notes on 18 December 2026. The lookup includes the lower edge of each suggested mode range and excludes the upper edge. The chart omits some activities. Check local coordination. ISED’s RBR-4 Schedule I (issue 3, July 2022) lists Canadian qualifications and maximum signal bandwidths. Recommended channel widths may be narrower than these limits. The lookup compares one frequency with the listed ranges or exact channel centres. It cannot check an entire signal against band edges or determine your privileges. Check your certificate and current ISED rules, including power and interference limits. The monthly data refresh does not revise these references.</p>
 <p id="skips"></p><p><a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/spectrum-allocation/canadian-table-frequency-allocations-sf10759">Canadian Table of Frequency Allocations and footnotes</a> · <a href="https://ised-isde.canada.ca/site/spectrum-management-system/en/spectrum-management-system-data/download-sms-data">ISED spectrum site and authorization source files</a></p></details><noscript>Enable JavaScript to use the explorer. The original source links above remain available.</noscript><section><h2><a href="./tv-transmitters/">Find over-the-air TV stations near a receiving point</a></h2><p>Choose Halifax, Vancouver or your own coordinates to see physical RF channels, distances and true bearings. <a href="./channel-compass/">Turn the Channel Compass antenna dial</a> to compare your heading with a station bearing.</p></section><section><h2><a href="./amateur-call-signs/">Canadian amateur radio clubs and special-event call signs</a></h2><p>Find a club by call sign or city. Pick a date to find special events and play the calls in Morse code.</p><p><a href="./amateur-call-signs/provincial-counts/">See assigned call sign totals by province and territory</a></p></section>
 </main><footer><p><a href="https://coolcode.ca/report/?tool=spectrum-explorer" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body></html>

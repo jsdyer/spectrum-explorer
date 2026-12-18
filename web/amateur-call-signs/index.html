@@ -1,12 +1,12 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canadian amateur radio clubs and special-event call signs · Spectrum Explorer</title><meta name="description" content="Find Canadian amateur radio clubs and special-event call signs or prefixes. Hear a call in Morse code or find events covering a date."><link rel="canonical" href="https://coolcode.ca/spectrum-explorer/amateur-call-signs/">
-<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./receiver.css"></head><body>
+<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./receiver.css?v=cw2"></head><body>
 <header><a href="/">← CoolCode</a><a href="../">Spectrum Explorer →</a></header>
 <main>
 <p class="eyebrow">Canada · Amateur radio</p>
 <h1>Find a call sign</h1>
 <p class="intro">Look up a club or special event and hear its call in Morse code. Individual calls are excluded.</p>
-<form id="filters">
+<form id="filters" hidden>
 <label>Call sign, club, city or event<input type="search" id="query" placeholder="Try VE7SAR or Montréal" autocomplete="off" spellcheck="false" maxlength="160"></label>
 <label>Record type<select id="facet"><option value="">Clubs and events</option></select></label>
 <label id="when" hidden>Event covers this date<input type="date" id="on"></label>
@@ -17,21 +17,27 @@
 </div>
 <section id="station" hidden aria-labelledby="call">
 <div class="identity">
-<p class="eyebrow" id="kind"></p><h2 id="call"></h2><p id="name"></p><p id="place"></p>
-<div class="station-links"><button id="near" hidden></button><a id="permalink">Link to this search</a></div>
+<p class="eyebrow" id="kind"></p><h2 id="call" tabindex="-1"></h2><p id="name"></p><p id="place"></p>
+<div class="station-links"><button id="near" hidden></button><a id="permalink">Link to this listing</a></div>
+<p id="beacon" hidden>Surrey’s <a href="https://www.ve7sar.net/beacons/6m-beacon">VE7SAR/B beacon</a> uses <a href="../?mhz=50.07#lookup">50.070 MHz</a> on six metres. The player synthesizes just the club call VE7SAR.</p>
 </div>
 <div class="signal">
 <p class="eyebrow">Morse code · 600 Hz practice tone</p>
-<div id="code"></div>
+<div id="code" role="group" aria-label="Morse characters"></div>
+<div class="timing" hidden>
+<div id="track" aria-hidden="true"></div>
+<div id="timing"></div>
+</div>
 <div id="sound-controls"><button id="listen" type="button">Play</button>
 <label>Speed<select id="speed"><option value="6">6 wpm</option><option value="12" selected>12 wpm</option><option value="18">18 wpm</option></select></label></div>
+<p id="hint" hidden>Select a character to hear it on its own.</p>
 <span id="audio-note" role="status"></span>
 </div></section>
-<p class="edition">ISED · 4,195 listings · Checked 2026-12-16 · <a href="#sources">What’s included?</a></p>
-<p id="status" role="status">Example results for VE7SAR</p>
+<p class="edition">ISED · 4,195 listings · Checked 2026-12-18 · <a href="#sources">What’s included?</a></p>
+<p id="status" role="status">Saved example for VE7SAR</p>
 <noscript>The table shows a saved example. Enable JavaScript for search and audio.</noscript>
 <div class="scroll"><table><thead><tr id="headings"><th>Call sign</th><th>Record type</th><th>Club or event</th><th>Club city</th><th>Club province</th><th>Event starts</th><th>Event ends</th></tr></thead><tbody id="rows"><tr><td>VE7SAR</td><td>Sponsored club</td><td>SURREY AMATEUR RADIO COMMUNICATIONS</td><td>SURREY</td><td>BC</td><td>—</td><td>—</td></tr></tbody></table></div>
-<nav aria-label="Results pages"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></nav>
+<nav aria-label="Results pages" hidden><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></nav>
 <section class="more"><h2>Keep exploring</h2>
 <a href="../?mhz=146.52#lookup">Why is 146.520 MHz a calling frequency?</a>
 <a href="../?mhz=145.8#lookup">Where does 145.800 MHz fit in the Canadian spectrum?</a>
@@ -39,6 +45,6 @@
 <a href="./qualifications/">Explore qualification flags by province and territory</a></section>
 <h2 id="sources">What’s included?</h2><p>ISED publishes sponsored club assignments and dated special events. A club can have several calls. No directory of individual operators is displayed. Use ISED to check availability.</p>
 <p>Some special events use a prefix for multiple operators. The dates describe the event period. Operators may be off the air. Search by date to include events spanning that day. Where the published dates conflict, the listing stays searchable by name or call sign.</p>
-<p>Playback uses <a href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en">International Morse code</a> on your device. Wpm means words per minute. Nothing is transmitted over radio. Searches run locally. A shared search link includes its filters.</p>
+<p>Playback uses <a href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en">International Morse code</a> on your device. Wpm means words per minute. Each gold bar shows when the tone sounds. A dash lasts three dots. Silence lasts one dot between marks and three dots between characters. Nothing is transmitted over radio. Searches run locally. A shared search link includes its filters.</p>
 <p><a href="https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/downloads">ISED data downloads</a> · <a href="https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/amateurs-and-clubs">ISED · available call sign search</a></p></main><footer><a href="../">Return to Spectrum Explorer</a> · <a href="/report/?tool=spectrum-explorer">Report an issue</a></footer>
-<script type="module" src="./search.mjs?v=cw"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></body></html>
+<script type="module" src="./search.mjs?v=cw2"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></body></html>

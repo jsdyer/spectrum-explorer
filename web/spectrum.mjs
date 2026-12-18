@@ -1,5 +1,5 @@
 import {$,el} from './ui.mjs';
-import {lanes,viewport,atFraction,bandPath,locate,hasRecords} from './model.mjs?v=services';
+import {lanes,viewport,atFraction,bandPath,locate,hasRecords} from './model.mjs?v=twenty-metres';
 
 const fmt=n=>n.toLocaleString('en-CA',{maximumSignificantDigits:14});
 const units=span=>span>=1e6?['GHz',1e6]:span>=1000?['MHz',1000]:span>=1?['kHz',1]:['Hz',.001];

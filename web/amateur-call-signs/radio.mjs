@@ -16,7 +16,7 @@ export function morse(call, speed=12) {
     }
     cursor+=2;
   }
-  return {letters,tones,duration:(cursor-3)*unit};
+  return {unit,letters,tones,duration:(cursor-3)*unit};
 }
 
 export const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase();

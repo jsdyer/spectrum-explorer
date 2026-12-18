@@ -74,9 +74,15 @@ function racPlan(item) {
 
 // Selected points, not a transcription of the RAC charts. Keyed by exact
 // kHz so an adjacent channel never inherits the calling-frequency label.
+// 20 m examples reviewed against the RAC 0–30 MHz chart (notes 2 and 7)
+// on 18 December 2026. Its mode ranges are voluntary, independent of ISED.
+const phone = ['20 m · Phone (voice)', 'RAC marks this part of the band for voice. For single sideband (SSB), the convention is upper sideband (USB).'];
 export const examples = new Map([
   [5332, ['60 m channel centre', 'A channel centre can differ from the frequency shown on a radio dial. See RAC’s 60 m guide.']],
-  [14100, ['20 m beacons', 'Propagation beacons help listeners compare how signals travel. See the 20 m strip in the RAC chart.']],
+  [14100, ['20 m beacons', 'Listen for propagation beacons here to compare how signals travel. RAC asks operators to keep this frequency clear for the beacons.']],
+  [14200, phone],
+  [14300, phone],
+  [50070, ['6 m · CW and beacons', 'RAC marks 50.050–50.100 MHz for continuous wave (CW) and beacons. Reception depends on propagation and whether a beacon is active.']],
   [50125, ['6 m SSB calling', 'This is a Canadian calling frequency for single sideband voice.']],
   [52525, ['6 m FM calling', 'The 6 m plan identifies this frequency for making contact by FM voice.']],
   [144200, ['2 m SSB and CW calling', 'After contact, operators generally move higher for single sideband voice or lower for Morse code (note 4).']],
@@ -88,13 +94,24 @@ export const examples = new Map([
 
 function operatingTip(khz, item) {
   if (examples.has(khz)) return examples.get(khz);
+  if (item === 12) {
+    if (khz >= 14230 && khz < 14236) return ['20 m · Slow-scan TV', 'RAC marks 14.230–14.236 MHz for slow-scan television (SSTV), a way to send still pictures by radio.'];
+    if (khz >= 14112) return phone;
+    if (khz < 14070) return ['20 m · Morse code', 'The RAC chart shows continuous wave (CW) here. Operators use short and long bursts of a carrier to send Morse code.'];
+    if (khz >= 14073 && khz < 14100.5) return ['20 m · Digital and CW', 'RAC shows both digital modes and continuous wave (CW) here. Keep 14.100 MHz clear for propagation beacons.'];
+    return ['20 m · Digital', 'The RAC chart shows digital modes here. Check the full chart and its notes for nearby uses.'];
+  }
   if (item >= 32) return ['Check the latest allocations', 'RAC flags older microwave plans above 70 GHz. Confirm current conditions with ISED.'];
   if (item === 19 || item === 20) return ['Outside the 222–225 MHz plan', 'The nearby RAC plan does not cover this frequency. Read C11 below.'];
+  if (item === 17 && khz >= 50050 && khz < 50100) return examples.get(50070);
   if (item === 18) {
     if ([146400, 146430, 146460].includes(khz)) return ['Check for local repeaters', 'Some areas use this frequency as a repeater input. Check with the local coordinator (note 10).'];
     if (khz >= 146415 && khz <= 146595 && (khz-146415)%15 === 0)
       return ['2 m FM simplex', 'This is one of the 15 kHz-spaced channels in note 11. Local use varies.'];
     if (khz >= 145800 && khz < 146000) return ['2 m satellite segment', 'RAC sets this segment aside for space communications. A satellite pass alone cannot establish activity.'];
+    if (khz === 145790) return ['2 m · Guard band boundary', 'The guard band begins here. Note 9 also lists this frequency for digital use. Check with your local coordinator.'];
+    if ((khz > 145790 && khz < 145800) || (khz >= 146000 && khz < 146010))
+      return ['2 m · Satellite guard band', 'RAC asks operators to avoid transmitting here to protect the adjacent satellite segment.'];
   }
   return ['Amateur radio', 'Check the plan for recommended modes and channels. Local coordination can vary.'];
 }
