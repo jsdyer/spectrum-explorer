@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=receiver"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=receiver2"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/spectrum-explorer/">
 <link rel="stylesheet" href="./receiver.css?v=twenty-metres"><link rel="stylesheet" href="./signal.css">
 <meta name="theme-color" content="#012331"></head><body data-no-coolcode-discovery data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to explorer</a><header class="mast">
@@ -78,7 +78,9 @@
 <section id="memory" hidden aria-label="Compare two frequencies">
 <div class="memory-bar"><h3>Compare frequencies</h3><button type="button" id="swap">Swap A / B</button><button type="button" id="clear-memory">Clear</button></div>
 <div id="pair-readings"></div>
-<p id="difference" role="status"></p></section>
+<p id="difference" role="status"></p>
+<p id="different-sources" hidden>Automatic mode picked different files for A and B. <a href="#record-source">Choose one source</a> to compare the counts.</p>
+</section>
 <div id="service-search"><label class="grow">Search services or radio bands<input id="query" type="search" placeholder="20 m, 2 m, AM, FM, APRS…"></label><label class="grow">Browse matching bands<select id="bands"></select></label>
 <label>Source for counts and maps<select id="record-source"></select></label><label class="with-records"><input type="checkbox" id="record-filter"> Only bands with mapped transmitter records</label>
 </div>

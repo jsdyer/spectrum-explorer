@@ -60,15 +60,19 @@ let memory=null;
 const initial=new URLSearchParams(location.search);
 const format=value=>value.toLocaleString('en-CA',{maximumSignificantDigits:10});
 
-function comparisonCard(name,khz){
+function recordCount(n){
+  return num(n)+(n===1?' transmitter record':' transmitter records');
+}
+
+function comparisonCard(name,khz,kind){
   const band=data[locate(data,khz,'kHz')],state=receiverReadout(band,khz);
-  const kind=chooseSource(band,$('record-source').value);
   const n=sourceRegions(band,kind)[region]?.[0] || 0;
   const card=el('div');
   card.append(el('strong',name+' · '+state.frequency),
     el('p',state.wavelength || 'No finite wavelength'),
-    link(band.label,bandPath(band)),el('p',state.services || band.services),
-    el('p',region+' · '+num(n)+' TX records in this band · '+sourceLabels[kind]));
+    link(state.low+' – '+state.high,bandPath(band)),el('p',state.services || band.services),
+    el('p',region+' · '+recordCount(n)+' across the band'),
+    el('small',sourceLabels[kind]+' · '+sourceDates[kind]));
   return card;
 }
 
@@ -79,11 +83,14 @@ function showComparison() {
   $('pin').title=memory===null?'Keep this frequency and compare it with the next one':'See both frequencies';
   if (memory===null) return;
   $('swap').disabled=same;
-  $('pair-readings').replaceChildren(comparisonCard('A',memory),comparisonCard('B',selectedKHz));
+  const pinnedIndex=locate(data,memory,'kHz');
+  const pinnedKind=chooseSource(data[pinnedIndex],$('record-source').value);
+  $('pair-readings').replaceChildren(comparisonCard('A',memory,pinnedKind),comparisonCard('B',selectedKHz,activeKind));
+  $('different-sources').hidden=pinnedKind===activeKind;
   const delta=Math.abs(selectedKHz-memory);
   const spacing=delta>=1000?format(toMHz(delta))+' MHz':delta>=1?format(delta)+' kHz':format(delta*1000)+' Hz';
   $('difference').textContent=same?'A is set. Tune a second frequency above to compare it here.':
-    spacing+' apart · '+(locate(data,memory,'kHz')===i?'Same Canadian allocation':'Different Canadian allocations');
+    spacing+' apart · '+(pinnedIndex===i?'Same Canadian allocation':'Different Canadian allocations');
 }
 
 function tuneTo(khz){
@@ -103,7 +110,7 @@ function updateDial(band,records){
   $('companion').href=$('map-band').href=url;
   $('companion').title='Map the '+band.label+' band in '+regions[region];
   $('map-band').textContent=preset?'Map near '+cityExamplesName(preset.city)+' →':'Open Atlas →';
-  $('dial-source').textContent=num(records)+' '+region+' records across this band · '+sourceLabels[activeKind];
+  $('dial-source').textContent=region+' · '+recordCount(records)+' across this band · '+sourceLabels[activeKind];
   if (!$('step').dataset.manual)
     $('step').value=selectedKHz>=1e6?'1000':selectedKHz>=30000?'25':selectedKHz>=1000?'1':'.1';
   const step=Number($('step').value);
