@@ -20,3 +20,14 @@ svg{display:block;width:100%;height:clamp(280px,34vw,410px);touch-action:manipul
 @media(max-width:760px){.pair,.controls,#roster article{grid-template-columns:minmax(0,1fr)}.pair{gap:.7rem}#roster article{gap:.4rem}#blocks{grid-template-columns:repeat(2,minmax(0,1fr))}.map .row button{font-size:.88rem}nav{gap:.65rem}}
 
 .quick{display:none}@media(max-width:760px){.quick{display:block;font-weight:650}}
+.auction-guide #reading .amount { font-family: var(--display) }
+.auction-guide #reading .total { border-inline-start: .3rem solid var(--teal) }
+.auction-guide #map-title { font-size: 1.36rem }
+.auction-guide .map .row { gap: .55rem }
+.auction-guide .map { border-radius: 1rem; border: 0 }
+.auction-guide #blocks a { padding: .65rem; font-variant-numeric: tabular-nums }
+.auction-guide #blocks a.active { outline-color: var(--ink); background: #fff0c8; border-color: var(--amber) }
+.auction-guide #picks button { font-size: .92rem }
+.auction-guide #roster article button { overflow-wrap: anywhere }
+.auction-guide #national table tbody th { min-width: 10.5rem }
+.auction-guide #sources { margin-top: 2rem }

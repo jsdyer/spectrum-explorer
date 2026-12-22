@@ -4,7 +4,14 @@ async function initialize() {
   const response = await fetch("./stations.json");
   if (!response.ok) throw Error("Station file unavailable");
   const data = await response.json();
+  const receiver = el("receiver");
   function draw() {
+    if (!receiver.reportValidity()) return;
+    for (const city of ["Halifax", "Vancouver"]) {
+      const [lat, lon] = data.examples[city];
+      const active = el("lat").valueAsNumber === lat && el("lon").valueAsNumber === lon;
+      el(city.toLowerCase()).setAttribute("aria-pressed", String(active));
+    }
     const matches = results(
       data.stations,
       el("lat").valueAsNumber,
@@ -40,7 +47,12 @@ async function initialize() {
   }
   for (const name of ["Halifax", "Vancouver"])
     el(name.toLowerCase()).addEventListener("click", () => choose(name));
-  el("receiver").addEventListener("submit", (event) => {
+  receiver.addEventListener("input", () => {
+    el("station-rows").replaceChildren();
+    el("station-status").textContent = "Select Find stations to update the results.";
+    for (const city of ["halifax", "vancouver"]) el(city).removeAttribute("aria-pressed");
+  });
+  receiver.addEventListener("submit", (event) => {
     event.preventDefault();
     draw();
   });

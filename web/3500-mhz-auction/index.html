@@ -6,14 +6,18 @@
 <link rel="canonical" href="https://coolcode.ca/spectrum-explorer/3500-mhz-auction/">
 <link rel="stylesheet" href="./auction.css"><script type="module" src="./auction.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-</head><body data-tool-id="spectrum-explorer">
-<header><div class="wrap"><nav><a href="../">← Spectrum Explorer</a> <a href="#national">National prices</a> <a href="#sources">Sources</a></nav>
-<p class="eyebrow">Canada · 2021 spectrum auction · CAD</p>
-<h1>How much did carriers pay for 5G spectrum?</h1>
-<p>Canada’s 3500 MHz auction set a final price of <strong>$8,911,563,543</strong>. Companies first bid for blocks of spectrum in each area. They could then pay extra to secure particular frequencies.</p>
-<p><a href="../cell-tower-rules/">What happens when the carrier proposes a tower?</a></p>
-<p><a href="../annual-spectrum-fees/">What do carriers pay each year?</a> See how annual fees work for eligible licences. The 3500 MHz annual fee category covers only non-auctioned licences.</p>
-</div></header>
+
+<link rel="stylesheet" href="../field.css"></head><body data-tool-id="spectrum-explorer" class="field auction-guide" data-no-coolcode-discovery>
+<nav class="field-nav" aria-label="Spectrum tools">
+  <a href="../">← Spectrum Explorer</a>
+  <a href="https://coolcode.ca/spectrumatlas/">Spectrum Atlas <span aria-hidden="true">↗</span></a>
+</nav>
+<header class="field-hero">
+  <p class="field-label">Canada · 2021 spectrum auction · CAD</p>
+  <h1>Who paid what for 3500 MHz?</h1>
+  <p>Canada’s 5G spectrum auction set a final price of <strong>$8,911,563,543</strong>. Compare local bids for blocks of spectrum and extra charges for specific frequencies.</p>
+</header>
+<nav class="field-links" aria-label="Related pages and sections"><a href="#national">National prices</a> <a href="../annual-spectrum-fees/">Annual spectrum fees</a> <a href="#sources">Sources</a></nav>
 <main class="wrap">
 <p id="loading" role="status">Loading the 172 service areas…</p>
 <noscript>The national results and source files are available below. Enable JavaScript to explore local prices.</noscript>
@@ -44,6 +48,10 @@
 <div class="scroll" tabindex="0" role="region" aria-label="National results, scroll for all columns">
 <table><thead><tr><th scope="col">Company in 2021</th><th scope="col">New blocks</th><th scope="col">Transitioned</th><th scope="col">Base</th><th scope="col">Assignment</th><th scope="col">Final price</th></tr></thead>
 <tbody><!-- national rows --></tbody></table></div></section>
+<section class="field-more">
+<p><a href="../cell-tower-rules/">What happens when the carrier proposes a tower?</a></p>
+<p><a href="../annual-spectrum-fees/">What do carriers pay each year?</a> See how annual fees work for eligible licences. The 3500 MHz annual fee category covers only non-auctioned licences.</p>
+</section>
 <section id="sources"><h2>How to read these prices</h2>
 <p>Innovation, Science and Economic Development Canada (ISED) held the auction from June 15 to July 23, 2021. The 20 blocks in each area span 3450–3650 MHz. Of 3,440 area and block combinations, 1,495 were newly awarded, 1,936 transitioned and nine remained with ISED. Conditions and geographic restrictions can differ between blocks.</p>
 <p>The map uses the allocation stage’s final base prices, also called clock prices. An assignment price is the extra charge for particular frequencies. Where ISED priced several areas together, the tool shows that charge for the group and counts it once in the national total. It never divides it among individual areas. The published prices describe the auction outcome. They cannot confirm cash collection, present ownership or mobile coverage.</p>
@@ -55,4 +63,5 @@
 </ul>
 <p>Selections and CSV exports run in this browser. A shared link includes the chosen area and bidder. <a href="https://github.com/jsdyer/spectrum-explorer">Source code and calculations</a></p>
 <p><a href="../?mhz=3550#spectrum">Explore the frequency allocation</a> · <a href="https://coolcode.ca/ix-ledger/?network=Rogers#network">Map internet exchange listings</a> · <a href="https://coolcode.ca/spectrumatlas/">Look up Canadian transmitter sites</a></p>
-</section></main></body></html>
+</section><p class="field-note" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+</main></body></html>

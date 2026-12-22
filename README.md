@@ -8,6 +8,14 @@ Look up a Canadian frequency band and compare published transmitter records by p
 Compare 14.200 and 14.300 MHz on the 20 m band. The amateur-satellite allocation ends at 14.250 MHz while ISED’s operator requirements stay the same. Hear VE7SAR in Morse code one character at a time or follow 145.800 MHz to an ISS pass. Try 146.520 MHz for RAC calling guidance, AM or FM to map broadcast records, or 3,550 MHz with Nova Scotia to inspect sites around Halifax in Spectrum Atlas.
 <!-- /coolcode:guide -->
 
+## Using both spectrum tools
+
+Use **Find band** for an exact value, drag the scale within the current allocation or step across its edges with the plus and minus buttons. Use **Compare** to hold A and tune B. [Compare 14.200 and 14.300 MHz](https://coolcode.ca/spectrum-explorer/?mhz=14.3&compare=14.2#memory) to see the change in wavelength and the satellite allocation. The A/B link includes both values. No tuning history is saved.
+
+**Site map** and **Open Atlas** pass the selected frequency (`mhz`), allocation bounds, region and resolved record source to Spectrum Atlas. An incoming public city preset and radius travel with a compatible region. The displayed count covers the whole band in the province or territory, even if the city search covers a smaller area. The older regional links still open province and city summaries. The return link in Atlas restores the exact frequency if it falls in the current range.
+
+The [band directory](https://coolcode.ca/spectrum-explorer/bands/) and its regional pages can filter by frequency, service and named radio range. Enter a unit for exact searches. The regional checkbox narrows the list to bands with terrestrial transmit records there. Filtering runs in the browser, and the original allocation pages are available without JavaScript.
+
 [Explore 14.200 MHz](https://coolcode.ca/spectrum-explorer/?mhz=14.2#lookup) · [Hear VE7SAR in Morse code](https://coolcode.ca/spectrum-explorer/amateur-call-signs/?q=VE7SAR#station) · [Explore 145.800 MHz](https://coolcode.ca/spectrum-explorer/?mhz=145.8#lookup)
 
 [Explore cell tower notices and Calgary application fees](https://coolcode.ca/spectrum-explorer/cell-tower-rules/). A fixed December 2026 example distinguishes ISED’s default process from the Calgary siting protocol. Recheck CPC-2-0-03 sections 4, 6 and 7 and Calgary’s linked schedule each year. Manual review updates the dated text, model, warning year and tests together. The page flags saved examples after 2026. These rules and prices are independent of the monthly spectrum refresh. Link parameters contain only height and the number of shared applications.

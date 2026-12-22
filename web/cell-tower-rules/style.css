@@ -30,3 +30,17 @@ td,th{padding:.45rem .15rem;border-bottom:1px solid #c6d4d7}
 td:last-child,th:last-child{text-align:right}
 #review{background:#fff1cb;padding:1rem}
 :focus-visible{outline:3px solid #bd5500;outline-offset:4px}
+.tower-guide #street, .tower-guide #portfolio { max-width: 54rem }
+.tower-guide #street { margin-top: 1.5rem }
+.tower-guide #street input, .tower-guide #portfolio input { accent-color: var(--teal) }
+.tower-guide #height, .tower-guide #shared { margin-bottom: .4rem }
+.tower-guide section small { display: block; font: 700 .8rem/1.45 var(--mono); letter-spacing: .04em; text-transform: uppercase }
+.tower-guide section h2 { margin-bottom: .6rem }
+.tower-guide #street .presets button { min-width: 5.6rem }
+.tower-guide .scene text, .tower-guide .receipt #sites { font-family: var(--mono) }
+.tower-guide #fees table { max-width: 48rem }
+.tower-guide #fees td:last-child { font-weight: 700; color: var(--teal) }
+@media(max-width: 530px) {
+  .tower-guide #street .presets { display: grid; grid-template-columns: repeat(2,1fr) }
+  .tower-guide #street .scene text { font-size: 19px }
+}

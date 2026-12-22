@@ -33,3 +33,15 @@ input,select{display:block;margin-top:.3rem;width:100%;font-weight:400}
 #tiers div{background:#e3e7e5;margin-top:.5rem}
 i{display:block;height:.7rem;background:#10766d}
 footer{border-top:1px solid #abbab6;margin-top:2rem;padding-top:1rem}
+.fee-guide #controls { margin: 1.2rem 0 }
+.fee-guide .inputs { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: end }
+.fee-guide #tiers strong { font: 700 1.24rem/1.7 var(--mono); color: var(--teal) }
+.fee-guide #tiers li { background: #f4f8f5 }
+.fee-guide :is(#tiers div, #tiers i) { border-radius: 4px }
+.fee-guide .pair b { font-family: var(--display); letter-spacing: -.035em }
+.fee-guide #results .pair { grid-template-columns: repeat(2,minmax(0,1fr)) }
+@media(max-width: 975px) { .fee-guide .inputs { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@media(max-width: 540px) {
+  .fee-guide .inputs, .fee-guide #results .pair { grid-template-columns: 1fr }
+  .fee-guide .buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+}

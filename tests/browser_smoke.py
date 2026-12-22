@@ -302,12 +302,12 @@ def check_spectrum(page, root_url):
     expect(page.locator('#mapDetail')).to_contain_text('British Columbia')
     page.set_viewport_size({"width":1280,"height":1000})
     page.locator("#band-page").click()
-    expect(page.locator('a[aria-label*="British Columbia"]')).to_have_attribute("href",atlas)
+    expect(page.locator('a[aria-label*="British Columbia"]')).to_have_attribute("href",atlas+"#map-label")
     expect(page.locator("h1")).to_contain_text("3500")
     page.get_by_role("link",name="British Columbia",exact=True).click()
     expect(page.locator("h1")).to_contain_text("British Columbia")
-    assert page.locator(":target").count()==1
-    expect(page.locator("tr:has(:target) a[aria-label]")).to_have_attribute("href",atlas)
+    expect(page.locator(":target")).to_have_count(1)
+    expect(page.locator("tr:has(:target) a[aria-label]")).to_have_attribute("href",atlas+"#map-label")
     page.set_viewport_size({"width":320,"height":800})
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.set_viewport_size({"width":1280,"height":1000})
@@ -416,6 +416,32 @@ def check_radio_search(page,root_url):
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
 
+def check_receiver(page, root):
+    page.goto(root+'?mhz=14.2&province=NS&city=halifax&km=15#lookup')
+    expect(page.locator('#display')).to_have_text('14.2 MHz')
+    page.click('#pin')
+    page.select_option('#step','100')
+    page.click('#increment')
+    expect(page.locator('#pair-readings')).to_contain_text('14.3 MHz')
+    expect(page.locator('#difference')).to_contain_text('100 kHz apart')
+    page.goto(page.eval_on_selector('#share','a=>a.href'))
+    expect(page.locator('#pair-readings')).to_contain_text('14.2 MHz')
+    page.click('#swap')
+    expect(page.locator('#freq')).to_have_value('14.2')
+    expect(page.locator('#companion')).to_have_attribute('href',re.compile(r'mhz=14.2&city=halifax&km=15#map-label$'))
+    page.select_option('#dial-region','BC')
+    expect(page.locator('#atlas-province')).to_have_value('BC')
+    assert 'city=' not in page.locator('#companion').get_attribute('href')
+    page.click('#clear-memory')
+    expect(page.locator('#memory')).to_be_hidden()
+    page.focus('#dial')
+    page.keyboard.press('Home')
+    expect(page.locator('#freq')).to_have_value('14')
+    page.select_option('#step','100')
+    page.click('#decrement')
+    expect(page.locator('#freq')).to_have_value('13.9')
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -429,6 +455,7 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                check_receiver(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_radio_search(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_twenty_metres(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 check_band_plans(page, f"http://127.0.0.1:{server.server_port}/example-tool/")

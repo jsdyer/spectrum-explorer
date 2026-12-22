@@ -100,7 +100,7 @@ def build(root=ROOT):
             if not any(asset in html for asset in ("/assets/tool-metrics.js", "/assets/tool-layout.js", "/assets/tool-finder.js")):
                 links += '<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>'
             if document == stage / "index.html":
-                links += '<link rel="stylesheet" href="./landing.css">'
+                links += '<link rel="stylesheet" href="./landing.css?v=receiver">'
             document.write_text(html.replace("</head>", links + "</head>", 1), encoding="utf-8")
         if output.exists():
             shutil.rmtree(output)

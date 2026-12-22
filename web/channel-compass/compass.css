@@ -1,23 +1,18 @@
-html { color-scheme: dark; background: #101b22; }
-body { margin:0; padding:0 clamp(.9rem,4vw,3rem); }
-main { max-width:66rem; margin:auto; }
+#antenna .ac-instrument { color-scheme: dark }
 #antenna {
   --ac-amber: #ffc166;
   --ac-cyan: #80dacd;
   --ac-lines: #34515c;
   --ac-text: #e7f1ed;
   --ac-soft: #afc1c2;
-  --ac-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  color: var(--ac-text);
-  font-family: "Inter", system-ui, sans-serif;
+  --ac-mono: var(--mono);
+  color: var(--ink);
+  font-family: var(--sans);
   width: 100%;
   min-width: 0;
 }
 #antenna *, #antenna *::before, #antenna *::after { box-sizing: border-box; }
-#antenna .ac-heading { margin: 0 0 1.25rem; }
-#antenna .ac-heading h1 { font: 700 clamp(2.25rem,5.6vw,4.2rem)/1.04 "Inter",system-ui,sans-serif; letter-spacing: -.055em; margin: 0 0 .46rem; color: #ecf2e8; }
-#antenna .ac-heading p { color: var(--ac-soft); font-size: 1.02rem; line-height: 1.5; margin: 0; }
-#antenna .ac-instrument { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(17.3rem, .84fr); border: 1px solid var(--ac-lines); border-radius: 13px; background: #15232c; overflow: hidden; box-shadow: 0 12px 32px #09141b40; }
+#antenna .ac-instrument { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(17.3rem, .84fr); border: 1px solid var(--ac-lines); border-radius: 13px; color: var(--ac-text); background: var(--ink); overflow: hidden; box-shadow: 0 12px 32px #09141b40; }
 #antenna .ac-scope { padding: 1.15rem clamp(.75rem,2vw,1.65rem) .95rem; min-width: 0; background: radial-gradient(ellipse at center, #152e37 0, #10252d 52%, #0a1b25 87%); border-right: 1px solid var(--ac-lines); display: flex; flex-direction:column; align-items: center; justify-content:center; }
 #antenna .ac-topline, #antenna .ac-key { width: 100%; display:flex; justify-content:space-between; align-items:center; font: 600 .68rem/1.3 var(--ac-mono); }
 #antenna .ac-topline { color: #a9c3c3; text-transform: uppercase; letter-spacing:.09em; }
@@ -30,9 +25,9 @@ main { max-width:66rem; margin:auto; }
 #antenna .ac-controls { padding: clamp(1rem,2.8vw,2.25rem); display:flex; flex-direction:column; justify-content:center; gap:1.12rem; }
 #antenna .ac-cities, #antenna .ac-station, #antenna .ac-readings, #antenna .ac-tuner { margin:0; padding:0; }
 #antenna .ac-cities { border:0; min-width:0; display:grid; grid-template-columns:1fr 1fr; gap:.45rem; }
-#antenna .ac-cities legend, #antenna .ac-station label, #antenna .ac-angle label { font:600 .88rem/1.4 "Inter",system-ui,sans-serif; color:var(--ac-text); display:block; padding:0; margin:0 0 .45rem; }
-#antenna .ac-cities button, #antenna .ac-selector select, #antenna .ac-align button { font:600 .89rem/1.35 "Inter",system-ui,sans-serif; border-radius:5px; cursor:pointer; }
-#antenna .ac-cities button { margin:0; min-height:42px; padding:.47rem .75rem; border:1px solid #4b6671; color:#d3e2e1; background:transparent; }
+#antenna .ac-cities legend, #antenna .ac-station label, #antenna .ac-angle label { font:600 .88rem/1.4 var(--sans); color:var(--ac-text); display:block; padding:0; margin:0 0 .45rem; }
+#antenna .ac-cities button, #antenna .ac-selector select, #antenna .ac-align button { font:600 .89rem/1.35 var(--sans); border-radius:5px; cursor:pointer; }
+#antenna .ac-cities button { margin:0; min-height:42px; padding:.47rem .75rem; border:1px solid #4b6671; color:#d3e2e1; background:transparent; box-shadow:none; }
 #antenna .ac-cities button:hover, #antenna .ac-selector select:hover { border-color:var(--ac-cyan); }
 #antenna .ac-cities button[aria-pressed="true"] { color:#10272a; background:var(--ac-cyan); border-color:var(--ac-cyan); }
 #antenna .ac-selector { position:relative; }
@@ -52,12 +47,12 @@ main { max-width:66rem; margin:auto; }
 #antenna #ac-offset { color:#c2cecd; font:400 .71rem/1.5 var(--ac-mono); }
 #antenna .ac-align button { background:transparent; min-height:40px; padding:.28rem .16rem .28rem .5rem; border:0; color:var(--ac-amber); font-size:.8rem; }
 #antenna .ac-align button:hover { text-decoration:underline; text-underline-offset:.2em; }
-#antenna #ac-tip, #antenna .ac-sources p { font:400 .8rem/1.55 "Inter",system-ui,sans-serif; color:var(--ac-soft); margin:0; }
-#antenna .ac-sources { color:var(--ac-soft); margin-top: .75rem; }
-#antenna .ac-sources summary { font:600 .8rem/1.5 "Inter",system-ui,sans-serif; cursor:pointer; width:max-content; max-width:100%; padding:.45rem 0; }
+#antenna #ac-tip { font:400 .8rem/1.55 var(--sans); color:var(--ac-soft); margin:0; }
+#antenna .ac-sources { color:var(--muted); margin-top: .75rem; }
+#antenna .ac-sources summary { font:600 .8rem/1.5 var(--sans); cursor:pointer; width:max-content; max-width:100%; padding:.45rem 0; }
 #antenna .ac-sources p { max-width:80ch; margin:.2rem 0 .5rem; }
-#antenna .ac-sources a { color:var(--ac-cyan); }
-#antenna :focus-visible { outline:2px solid var(--ac-amber); outline-offset:3px; }
+#antenna .ac-sources a { color:var(--teal); }
+#antenna .ac-instrument :focus-visible { outline:2px solid var(--ac-amber); outline-offset:3px; }
 @media (max-width: 690px) {
   #antenna .ac-instrument { grid-template-columns:1fr; }
   #antenna .ac-scope { border-right:0; border-bottom:1px solid var(--ac-lines); padding:.85rem .85rem .8rem; }
@@ -65,9 +60,6 @@ main { max-width:66rem; margin:auto; }
   #antenna .ac-controls { gap: .85rem; }
 }
 
-#antenna nav, #antenna footer { display:flex; gap:1.3rem; padding:1rem 0; border-bottom:1px solid var(--ac-lines); margin-bottom:1.5rem; }
-#antenna nav a, #antenna footer a { color:var(--ac-cyan); font-size:.88rem; font-weight:600; text-underline-offset:.18em; }
-#antenna footer { margin-top:1.4rem; border-top:1px solid var(--ac-lines); border-bottom:0; }
 #antenna .ac-controls { min-width:0; margin:0; border:0; }
 #antenna #ac-custom-settings { min-width:0; }
 #antenna #ac-custom-settings summary { cursor:pointer; font-size:.8rem; color:var(--ac-cyan); }
@@ -80,5 +72,18 @@ main { max-width:66rem; margin:auto; }
 #antenna :disabled { cursor:default; }
 #antenna .ac-guide { margin-top:2rem; }
 #antenna .ac-guide h2 { font-size:1.45rem; margin:0 0 .6rem; }
-#antenna .ac-guide p { max-width:78ch; color:var(--ac-soft); line-height:1.55; }
+#antenna .ac-guide p { max-width:78ch; color:var(--muted); line-height:1.55; }
 #antenna .ac-guide strong { color:var(--ac-text); }
+#antenna .ac-sources summary, #antenna #ac-custom-settings summary { font-size: .95rem }
+#antenna .ac-sources p { font-size: .96rem }
+#antenna .ac-instrument { box-shadow: 0 5px 15px #0726351a }
+#antenna .ac-scope { background: radial-gradient(circle at center,#16454b 0,#10323e 55%,#09232f 90%) }
+#antenna .ac-align button {
+  color: var(--ink);
+  background: var(--amber);
+  padding: .6rem .85rem;
+  font-size: .9rem;
+}
+#antenna .ac-controls { gap: .85rem }
+#antenna .ac-cities button, #antenna #ac-custom input, #antenna .ac-selector select { font-size: 1rem }
+#antenna #ac-status, #antenna #ac-custom-settings p { font-size: .86rem }

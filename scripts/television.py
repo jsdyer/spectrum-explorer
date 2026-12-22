@@ -158,6 +158,15 @@ def position(distance, bearing):
 def write_examples(stage):
     from html import escape
 
+    def example(city, callsign, location, text):
+        direction = location[1]
+        dial = ""
+        if direction is not None:
+            angle = round(direction) % 360
+            dial = f'<span class="bearing" aria-hidden="true" style="--bearing:{angle}deg"></span>'
+        return (f'<article class="station-example">{dial}<h3>{city} · {escape(callsign)}</h3>'
+                f'<p>{text}</p></article>')
+
     directory = stage / "tv-transmitters"
     data = json.loads((directory / "stations.json").read_text())
     status = json.loads((directory / "status.json").read_text())
@@ -165,6 +174,7 @@ def write_examples(stage):
         f'<p>The TV station file is dated {escape(status["file_date"])}. It contains {status["count"]} operating Canadian television assignments with usable coordinates. {status["missing_coordinates"]} eligible rows lacked coordinates.</p>'
     ]
     samples = []
+    broadcast = []
     for city, callsign in [("Halifax", "CBHT-DT"), ("Vancouver", "CBUT-DT")]:
         coords = data["examples"][city]
         located = [(calculate(*coords, *row[-2:]), row) for row in data["stations"]]
@@ -172,20 +182,24 @@ def write_examples(stage):
         named = [(location, row) for location, row in located if row[0] == callsign and row[2] == city]
         if named:
             location, row = min(named, key=lambda item: item[0][0])
-            blocks.append(
-                f"<p>From the {city} example point ({coords[0]:.4f}, {coords[1]:.4f}), {callsign} "
-                f"broadcasts on RF channel {row[3]}. Its listed site is {position(*location)}.</p>"
-            )
+            broadcast.append(example(
+                city, callsign, location,
+                f"From the {city} example point ({coords[0]:.4f}, {coords[1]:.4f}), {callsign} "
+                f"broadcasts on RF channel {row[3]}. Its listed site is {position(*location)}."
+            ))
 
         digital = [(location, row) for location, row in located if row[4] == "Digital" and location[0] <= 90]
         if digital:
             location, row = min(digital, key=lambda item: (item[1][0] != callsign, item[0][0], item[1][0]))
-            samples.append(
-                f"<p><strong>{city} · {escape(row[0])}</strong> uses physical RF channel {row[3]}. "
-                f"From {coords[0]:.4f}°, {coords[1]:.4f}°, the transmitter is {position(*location)}.</p>"
-            )
+            samples.append(example(
+                city, row[0], location,
+                f"{escape(row[0])} uses physical RF channel {row[3]}. "
+                f"From {coords[0]:.4f}°, {coords[1]:.4f}°, the transmitter is {position(*location)}."
+            ))
         else:
             samples.append(f"<p>There are no operating digital TV assignments within 90 km of the {city} example point.</p>")
+    if broadcast:
+        blocks.append('<div class="station-examples">' + "".join(broadcast) + '</div>')
     page = directory / "index.html"
     page.write_text(page.read_text().replace("<!-- broadcast examples -->", "".join(blocks)))
 
@@ -195,4 +209,5 @@ def write_examples(stage):
         f'<p>ISED’s station file dated {escape(status["file_date"])} lists {digital_count:,} Canadian '
         'operating digital TV assignments with coordinates.</p>'
     )
-    compass.write_text(compass.read_text().replace("<!-- compass examples -->", edition + "".join(samples)))
+    examples = '<div class="station-examples">' + "".join(samples) + '</div>'
+    compass.write_text(compass.read_text().replace("<!-- compass examples -->", edition + examples))

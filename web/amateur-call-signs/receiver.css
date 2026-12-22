@@ -70,3 +70,31 @@ table{margin-top:.6rem}#rows button{background:none;text-decoration:underline;co
  #listen,#speed{padding-inline:.36rem;font-size:.9rem}
  .station-links{column-gap:.6rem}
 }
+.call-guide #call, .call-guide #timing, .call-guide #code :is(b, code), .call-guide #rows button,
+.call-guide .eyebrow { font-family: var(--mono) }
+.call-guide #station .identity { background-position: center }
+.call-guide #station .eyebrow { color: #8ae9de }
+.call-guide #listen { background: var(--amber) }
+.call-guide #listen:hover { background: #ffe0ae }
+.call-guide #listen::before { margin-right: .55em }
+.call-guide #quick button, .call-guide #filters button.secondary {
+  color: var(--teal);
+  background: white;
+  border-color: var(--line);
+}
+.call-guide #quick button:hover, .call-guide #filters button.secondary:hover { background: #d7ebe5 }
+.call-guide #station { box-shadow: 0 7px 22px #07263518 }
+.call-guide main .more { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem),1fr)) }
+.call-guide .more h2 { grid-column: 1 / -1 }
+.call-guide .more a {
+  border-radius: .65rem;
+  padding: .85rem 1.05rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: #fffef9;
+}
+@media (max-width: 700px) {
+  .call-guide #rows tr > td { border: 0; padding: .12rem 0 }
+  .call-guide #rows td:first-child { display: flex; align-items: center; gap: .7rem }
+  .call-guide #rows small { margin-left: 0 }
+}

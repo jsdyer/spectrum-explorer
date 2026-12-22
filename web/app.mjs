@@ -1,5 +1,6 @@
 import {$,el,num,load,select,fail,link} from './ui.mjs';
-import {frequencyKHz,toMHz,locate,matching,radioRange,twentyMetres,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=twenty-metres';
+import {mapURL,cityPreset,dialFrequency,stepFrequency} from "./tuning.mjs";
+import {receiverReadout,frequencyKHz,toMHz,locate,matching,radioRange,twentyMetres,counts,bandPath,atlasURL,cityAtlasURL,cityExamples,sourceLabels,sourceRegions,sourceTotal,hasRecords,chooseSource} from './model.mjs?v=twenty-metres';
 import {tune} from './receiver.mjs?v=twenty-metres';
 import {examples} from './amateur.mjs?v=twenty-metres';
 import {spectrum} from './spectrum.mjs?v=twenty-metres';
@@ -55,6 +56,97 @@ async function copyFrequency(){
     fallback.select();
   }
 }
+let memory=null;
+const initial=new URLSearchParams(location.search);
+const format=value=>value.toLocaleString('en-CA',{maximumSignificantDigits:10});
+
+function comparisonCard(name,khz){
+  const band=data[locate(data,khz,'kHz')],state=receiverReadout(band,khz);
+  const kind=chooseSource(band,$('record-source').value);
+  const n=sourceRegions(band,kind)[region]?.[0] || 0;
+  const card=el('div');
+  card.append(el('strong',name+' · '+state.frequency),
+    el('p',state.wavelength || 'No finite wavelength'),
+    link(band.label,bandPath(band)),el('p',state.services || band.services),
+    el('p',region+' · '+num(n)+' TX records in this band · '+sourceLabels[kind]));
+  return card;
+}
+
+function showComparison() {
+  const same=memory===selectedKHz;
+  $('memory').hidden=memory===null;
+  $('pin').textContent=memory===null?'Compare':'A / B ↓';
+  $('pin').title=memory===null?'Keep this frequency and compare it with the next one':'See both frequencies';
+  if (memory===null) return;
+  $('swap').disabled=same;
+  $('pair-readings').replaceChildren(comparisonCard('A',memory),comparisonCard('B',selectedKHz));
+  const delta=Math.abs(selectedKHz-memory);
+  const spacing=delta>=1000?format(toMHz(delta))+' MHz':delta>=1?format(delta)+' kHz':format(delta*1000)+' Hz';
+  $('difference').textContent=same?'A is set. Tune a second frequency above to compare it here.':
+    spacing+' apart · '+(locate(data,memory,'kHz')===i?'Same Canadian allocation':'Different Canadian allocations');
+}
+
+function tuneTo(khz){
+  if(khz===null) return;
+  const unit=$('unit').value;
+  $('freq').value=unit==='kHz'?khz:unit==='GHz'?toMHz(toMHz(khz)):toMHz(khz);
+  findBand();
+}
+
+function updateDial(band,records){
+  const read=receiverReadout(band,selectedKHz);
+  $('dial').value=Math.round(read.position*10);
+  $('dial').setAttribute('aria-valuetext',read.frequency);
+  $('dial-region').value=region;
+  const preset=cityPreset(initial,region);
+  const url=mapURL(region,band,activeKind,selectedKHz,preset);
+  $('companion').href=$('map-band').href=url;
+  $('companion').title='Map the '+band.label+' band in '+regions[region];
+  $('map-band').textContent=preset?'Map near '+cityExamplesName(preset.city)+' →':'Open Atlas →';
+  $('dial-source').textContent=num(records)+' '+region+' records across this band · '+sourceLabels[activeKind];
+  if (!$('step').dataset.manual)
+    $('step').value=selectedKHz>=1e6?'1000':selectedKHz>=30000?'25':selectedKHz>=1000?'1':'.1';
+  const step=Number($('step').value);
+  $('decrement').disabled=stepFrequency(selectedKHz,-step,data.at(-1).high)===null;
+  $('increment').disabled=stepFrequency(selectedKHz,step,data.at(-1).high)===null;
+  showComparison();
+}
+
+function cityExamplesName(city){
+  return city===cityExamples[region][0]?cityExamples[region][1]:city[0].toUpperCase()+city.slice(1);
+}
+
+function setupDial(){
+  $('step').onchange=()=>{$('step').dataset.manual='true'; draw();};
+  $('increment').onclick=()=>tuneTo(stepFrequency(selectedKHz,Number($('step').value),data.at(-1).high));
+  $('decrement').onclick=()=>tuneTo(stepFrequency(selectedKHz,-Number($('step').value),data.at(-1).high));
+  $('dial').oninput=()=>{
+    const khz=dialFrequency(data[i],Number($('dial').value));
+    selectedKHz=khz;
+    $('unit').value=khz>=1000?'MHz':'kHz';
+    $('freq').value=khz>=1000?toMHz(khz):khz;
+    if($('notice').classList.contains('problem')){
+      $('notice').classList.remove('problem');
+      $('notice').textContent='';
+    }
+    draw();
+  };
+  $('dial-region').onchange=()=>{
+    $('atlas-province').value=$('dial-region').value;
+    $('atlas-province').dispatchEvent(new Event('change'));
+  };
+  $('pin').onclick=()=>{
+    if(memory===null) {memory=selectedKHz;draw();}
+    $('memory').scrollIntoView({block:'nearest'});
+  };
+  $('swap').onclick=()=>{
+    const previous=memory;
+    memory=selectedKHz;
+    tuneTo(previous);
+  };
+  $('clear-memory').onclick=()=>{memory=null;draw();$('pin').focus();};
+}
+
 function showRegion(rows,chosen) {
   const band=data[i], total=rows.reduce((sum,r)=>sum+r[1],0), n=chosen[1];
   const share=total ? 100*n/total : 0;
@@ -73,6 +165,19 @@ function showRegion(rows,chosen) {
   $('atlas-plan').hidden=$('amateur-plan').hidden;
   resetCopy();
   $('share').href='?mhz='+encodeURIComponent(toMHz(selectedKHz))+(region==='BC'?'':'&province='+region)+($('record-source').value==='auto'?'':'&kind='+activeKind)+($('amateur-plan').hidden?'':'#lookup');
+  updateDial(band,n);
+  const shareLink=new URL($('share').href);
+  if(memory!==null){
+    shareLink.searchParams.set('compare',toMHz(memory));
+    shareLink.hash='memory';
+  }
+  const preset=cityPreset(initial,region);
+  if(preset){
+    shareLink.searchParams.set('city',preset.city);
+    shareLink.searchParams.set('km',preset.km);
+  }
+  $('share').href=shareLink.search+shareLink.hash;
+  $('share').textContent=memory===null?'Link to this frequency':'Link to this comparison';
   $('sites').hidden=false;
 }
 
@@ -235,7 +340,11 @@ async function start(){
  $('bands').onchange=()=>{selectBandStart(Number($('bands').value));draw();};$('scale').onchange=draw;
  $('lower').onclick=()=>choose(i-1);$('higher').onclick=()=>choose(i+1);
  select('atlas-province',Object.entries(regions).sort((a,b)=>a[1].localeCompare(b[1])));
- const params=new URLSearchParams(location.search);
+ select('dial-region',Object.entries(regions).sort((a,b)=>a[1].localeCompare(b[1])));
+ setupDial();
+ const params=initial;
+ const compare=params.get('compare');
+ if(params.getAll('compare').length===1 && locate(data,compare,'MHz')>=0)memory=frequencyKHz(compare,'MHz');
  if(Object.hasOwn(sourceLabels,params.get('kind')))$('record-source').value=params.get('kind');
  const province=params.get('province')?.toUpperCase();
  if(Object.hasOwn(regions,province))region=province;
@@ -252,6 +361,6 @@ async function start(){
    $('notice').textContent='The linked frequency was invalid. Showing the 3550 MHz example.';
    $('notice').classList.add('problem');
  }
- if (['#lookup','#spectrum','#sites','#regional-map'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+ if (['#lookup','#spectrum','#sites','#regional-map','#details','#memory'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
 }
 start().catch(fail);
