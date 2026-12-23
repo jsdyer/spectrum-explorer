@@ -99,6 +99,12 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
 
+## Amateur radio study planner
+
+[Choose Basic or Advanced](https://coolcode.ca/spectrum-explorer/amateur-study/), select sections and set a daily pace. The schedule covers each selected question ID once. Ranges stop at subsection boundaries. Download all days as CSV or look up IDs on the matching ISED study page. Section sizes describe the question pool only. Choices stay in the current tab.
+
+The 2026-12-23 index covers 984 Basic and 549 Advanced IDs. No questions or answer choices are republished. To review an update, check the section names against the study pages linked from [ISED’s exam generator](https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/amateur-radio-exam-generator). From [ISED downloads](https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/downloads) save both ZIPs outside the repository. Run `python3 scripts/study.py YYYY-MM-DD /path/to/amat_basic_quest.zip /path/to/amat_adv_quest.zip` with the check date. Review changes to the section counts and dates before committing.
+
 ## Canadian amateur radio clubs and special-event call signs
 
 Look up sponsored club call signs by city or province and special-event call signs by event or date. [Open the collection](https://coolcode.ca/spectrum-explorer/amateur-call-signs/).

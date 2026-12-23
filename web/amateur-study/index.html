@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Canadian amateur radio study planner · Spectrum Explorer</title>
+<meta name="description" content="Divide ISED’s Canadian Basic or Advanced amateur radio question bank into daily study sessions. Pick sections and export a plan with question IDs.">
+<link rel="canonical" href="https://coolcode.ca/spectrum-explorer/amateur-study/">
+<link rel="stylesheet" href="../field.css">
+<link rel="stylesheet" href="./study.css">
+</head>
+<body data-tool-id="spectrum-explorer" class="field" data-no-coolcode-discovery>
+<nav class="field-nav" aria-label="Spectrum tools">
+  <a href="../">← Spectrum Explorer</a>
+  <a href="../amateur-call-signs/">Call signs &amp; Morse</a>
+</nav>
+<header class="field-hero">
+  <p class="field-label">Amateur radio · Canada</p>
+  <h1>Plan your study sessions</h1>
+  <p>Pick the topics you want to practise and see exactly which question IDs to study each day.</p>
+</header>
+<nav class="field-links" aria-label="Study resources">
+  <a id="study" href="https://apc-cap.ic.gc.ca/pls/apc_anon/apeg_study.study_questions_intro">ISED study questions ↗</a>
+  <a id="exam" href="https://apc-cap.ic.gc.ca/pls/apc_anon/apeg_practice.practice_form">Practice exam ↗</a>
+  <a href="#sources">About the bank</a>
+</nav>
+<main>
+<p id="loading" role="status">Loading the question index…</p>
+<noscript>Enable JavaScript to plan sessions, or open ISED’s study questions directly.</noscript>
+<div id="planner" hidden>
+  <section class="field-card">
+    <div class="choices">
+      <label>Question bank
+        <select id="level"><option value="basic">Basic</option><option value="advanced">Advanced</option></select>
+      </label>
+      <label>Questions per day
+        <select id="pace"><option>5</option><option>10</option><option selected>20</option><option>25</option><option>50</option><option>100</option></select>
+      </label>
+    </div>
+    <div class="heading">
+      <h2 id="topics">Sections</h2>
+      <button id="toggle">Clear all</button>
+    </div>
+    <div id="sections" role="group" aria-labelledby="topics"></div>
+  </section>
+  <section class="field-card" aria-label="Study plan">
+    <p id="summary" role="status"></p>
+    <div id="results">
+      <label>Study day <select id="day"></select></label>
+      <div id="ranges" aria-live="polite"></div>
+      <p>Enter a full ID in the Question ID field on <a id="lookup" href="https://apc-cap.ic.gc.ca/pls/apc_anon/apeg_study.study_questions_intro">ISED’s study page</a>. Each range includes both ends.</p>
+      <button id="export">Download all days as CSV</button>
+    </div>
+  </section>
+</div>
+<section class="field-more" id="sources">
+  <h2>About the bank</h2>
+  <p id="edition"></p>
+  <p>Bars show the number of questions available in each section. The plan uses every selected question once, in ID order. These counts do not predict the mix on an exam.</p>
+  <p>Your plan stays in this tab until you reload. Study and exam links open ISED’s site for the selected level. No answers or question text are stored here.</p>
+  <p><a href="https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/downloads">ISED downloads</a> ·
+    <a href="https://ised-isde.canada.ca/site/amateur-radio-operator-certificate-services/en/amateur-radio-exam-generator">Exam information and revisions</a></p>
+</section>
+</main>
+<footer><a href="/">CoolCode.ca</a> · <a href="../">Spectrum Explorer</a> · <a href="/report/?tool=spectrum-explorer">Report an issue</a></footer>
+<script type="module" src="./study.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</body>
+</html>

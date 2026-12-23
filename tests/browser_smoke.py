@@ -263,6 +263,20 @@ def check_radio(page,root):
     expect(page.locator('#status')).to_contain_text('unknown record type or date')
     page.click('#clear')
     expect(page.locator('#call')).to_have_text('VE7SAR')
+    page.goto(root + "amateur-study/")
+    expect(page.locator("#summary")).to_have_text("984 questions · 50 days")
+    page.select_option("#level", "advanced")
+    expect(page.locator("#summary")).to_have_text("549 questions · 28 days")
+    assert page.get_attribute("#lookup", "href").endswith("?p_level_id=1")
+    page.click("#toggle")
+    assert page.is_hidden("#results")
+    page.check("#A-001")
+    page.select_option("#day", "3")
+    assert "A-001-005-011" in page.inner_text("#ranges")
+    with page.expect_download() as download:
+        page.click("#export")
+    assert download.value.suggested_filename == "ised-advanced-study-plan.csv"
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     check_call_signs(page,root)
 
 
