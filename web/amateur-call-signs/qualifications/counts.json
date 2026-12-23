@@ -1,31 +1,31 @@
 {
-  "checked": "2026-12-18",
+  "checked": "2026-12-23",
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8913,
-      "a": 4092,
+      "individual": 8917,
+      "a": 4094,
       "b": 556,
       "c": 1823,
-      "d": 2870,
-      "e": 4821
+      "d": 2871,
+      "e": 4823
     },
     {
       "area": "British Columbia",
       "individual": 21969,
-      "a": 9013,
-      "b": 1606,
+      "a": 9012,
+      "b": 1605,
       "c": 4280,
-      "d": 6307,
-      "e": 12956
+      "d": 6308,
+      "e": 12957
     },
     {
       "area": "Manitoba",
-      "individual": 2410,
-      "a": 1230,
+      "individual": 2409,
+      "a": 1229,
       "b": 195,
-      "c": 599,
-      "d": 760,
+      "c": 598,
+      "d": 759,
       "e": 1180
     },
     {
@@ -39,12 +39,12 @@
     },
     {
       "area": "Newfoundland and Labrador",
-      "individual": 1456,
+      "individual": 1457,
       "a": 662,
       "b": 206,
       "c": 458,
       "d": 547,
-      "e": 794
+      "e": 795
     },
     {
       "area": "Northwest Territories",
@@ -57,12 +57,12 @@
     },
     {
       "area": "Nova Scotia",
-      "individual": 2818,
+      "individual": 2819,
       "a": 1531,
       "b": 372,
       "c": 1044,
       "d": 1247,
-      "e": 1287
+      "e": 1288
     },
     {
       "area": "Nunavut",
@@ -75,12 +75,12 @@
     },
     {
       "area": "Ontario",
-      "individual": 25530,
-      "a": 12962,
-      "b": 2736,
-      "c": 8115,
-      "d": 10474,
-      "e": 12568
+      "individual": 25540,
+      "a": 12965,
+      "b": 2739,
+      "c": 8116,
+      "d": 10477,
+      "e": 12575
     },
     {
       "area": "Prince Edward Island",
@@ -93,21 +93,21 @@
     },
     {
       "area": "Quebec",
-      "individual": 20114,
+      "individual": 20117,
       "a": 9022,
       "b": 1467,
       "c": 4158,
       "d": 6072,
-      "e": 11092
+      "e": 11095
     },
     {
       "area": "Saskatchewan",
-      "individual": 1793,
+      "individual": 1794,
       "a": 968,
       "b": 158,
       "c": 534,
       "d": 718,
-      "e": 825
+      "e": 826
     },
     {
       "area": "Yukon",

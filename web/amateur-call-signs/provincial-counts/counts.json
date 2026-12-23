@@ -1,10 +1,10 @@
 {
-  "checked": "2026-12-18",
-  "total": 92420,
+  "checked": "2026-12-23",
+  "total": 92440,
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8913,
+      "individual": 8917,
       "club": 296
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "area": "Manitoba",
-      "individual": 2410,
+      "individual": 2409,
       "club": 124
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "area": "Newfoundland and Labrador",
-      "individual": 1456,
+      "individual": 1457,
       "club": 99
     },
     {
@@ -34,7 +34,7 @@
     },
     {
       "area": "Nova Scotia",
-      "individual": 2818,
+      "individual": 2819,
       "club": 164
     },
     {
@@ -44,8 +44,8 @@
     },
     {
       "area": "Ontario",
-      "individual": 25530,
-      "club": 879
+      "individual": 25540,
+      "club": 880
     },
     {
       "area": "Prince Edward Island",
@@ -54,12 +54,12 @@
     },
     {
       "area": "Quebec",
-      "individual": 20114,
+      "individual": 20117,
       "club": 501
     },
     {
       "area": "Saskatchewan",
-      "individual": 1793,
+      "individual": 1794,
       "club": 88
     },
     {
