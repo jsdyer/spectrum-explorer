@@ -4,7 +4,8 @@ import {receiverReadout,frequencyKHz,toMHz,locate,matching,radioRange,twentyMetr
 import {tune} from './receiver.mjs?v=twenty-metres';
 import {examples} from './amateur.mjs?v=twenty-metres';
 import {spectrum} from './spectrum.mjs?v=twenty-metres';
-let display,focusBand=true;
+import {initRink} from './rink.mjs';
+let display,focusBand=true,updateRinkLink;
 const regions={BC:'British Columbia',NS:'Nova Scotia',AB:'Alberta',SK:'Saskatchewan',MB:'Manitoba',ON:'Ontario',QC:'Québec',NB:'New Brunswick',PE:'Prince Edward Island',NL:'Newfoundland and Labrador',YT:'Yukon',NT:'Northwest Territories',NU:'Nunavut'};
 let data=[],i=0,region='BC',shapes={};
 let selectedKHz,twenty;
@@ -241,6 +242,7 @@ function draw(){
   $('details-link').href=bandPath(data[i]);
   $('band-width').textContent='Band width · '+frequencyFormat.format(data[i].high-data[i].low)+' kHz';
   showWavelength();
+  updateRinkLink?.(selectedKHz);
   const b=data[i];$('band').textContent=b.label;$('services').replaceChildren(...b.services.split(';').map(s=>el('li',s.trim())));
   activeKind=chooseSource(b,$('record-source').value);
   const metric=Number($('scale').value),rows=counts({...b,regions:sourceRegions(b,activeKind)},regions,metric);
@@ -341,7 +343,7 @@ async function start(){
    findBand();
    revealResult();
  };
- const pending=()=>{resetCopy();$('copy').hidden=$('share').hidden=true;$('notice').classList.add('problem');$('notice').textContent='Select Find band to update the results below.';};
+ const pending=()=>{resetCopy();$('rink-reverse').hidden=$('copy').hidden=$('share').hidden=true;$('notice').classList.add('problem');$('notice').textContent='Select Find band to update the results below.';};
  $('freq').oninput=pending;$('unit').onchange=pending;
  $('query').oninput=()=>populate(true);$('find').onclick=findBand;$('freq').onkeydown=e=>{if(e.key==='Enter')findBand();};
  $('bands').onchange=()=>{selectBandStart(Number($('bands').value));draw();};$('scale').onchange=draw;
@@ -363,11 +365,18 @@ async function start(){
    frequency.value = linkedMHz.trim();
    if (locate(data, frequency.value, 'MHz') < 0) { badLink=true; frequency.value = frequency.defaultValue; }
  }
+ updateRinkLink=initRink(data,s.table,linkedMHz===null?null:frequencyKHz(linkedMHz,'MHz'),khz=>{
+   $('unit').value=khz<1000?'kHz':'MHz';
+   const band=data[locate(data,khz,'kHz')];
+   if(khz===590 || khz===99100) setBroadcastSource(band);
+   else $('record-source').value='auto';
+   tuneTo(khz);
+ });
  findBand();
  if(badLink) {
    $('notice').textContent='The linked frequency was invalid. Showing the 3550 MHz example.';
    $('notice').classList.add('problem');
  }
- if (['#lookup','#spectrum','#sites','#regional-map','#details','#memory'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
+ if (['#rink','#lookup','#spectrum','#sites','#regional-map','#details','#memory'].includes(location.hash)) $(location.hash.slice(1)).scrollIntoView();
 }
 start().catch(fail);

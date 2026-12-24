@@ -5,8 +5,16 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
-Compare 14.200 and 14.300 MHz on the 20 m band. The amateur-satellite allocation ends at 14.250 MHz while ISED’s operator requirements stay the same. Hear VE7SAR in Morse code one character at a time or follow 145.800 MHz to an ISS pass. Try 146.520 MHz for RAC calling guidance, AM or FM to map broadcast records, or 3,550 MHz with Nova Scotia to inspect sites around Halifax in Spectrum Atlas.
+Count radio wavelengths along a hockey rink, from Toronto’s 590 AM and 99.1 FM to GPS and Wi-Fi. Compare 14.200 and 14.300 MHz on the 20 m band. The amateur-satellite allocation ends at 14.250 MHz while ISED’s operator requirements stay the same. Hear VE7SAR in Morse code one character at a time or follow 145.800 MHz to an ISS pass. Try 146.520 MHz for RAC calling guidance, AM or FM to map broadcast records, or 3,550 MHz with Nova Scotia to inspect sites around Halifax in Spectrum Atlas.
 <!-- /coolcode:guide -->
+
+## How many radio waves fit on a hockey rink?
+
+[Start at 99.1 FM](https://coolcode.ca/spectrum-explorer/?mhz=99.1#rink). Walk about three metres between the gold peaks. Switch to **AM radio** and it takes over eight rinks to travel one wavelength. **GPS** and **Wi-Fi** zoom in at centre ice. **Tune** brings the example into the Canadian allocation table and the transmitter explorer. **See on the rink** brings a positive frequency from the tuner into the illustration. **Link to this view** shares the frequency in MHz. These calculations run locally and save no history. Opening a link sends its URL query to the hosting service.
+
+The sketch uses a 200-foot (60.96 m) [NHL rink, rule 1.2](https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Rules.pdf#page=12). One free-space wavelength in metres equals [299,792,458 metres per second](https://www.nist.gov/si-redefinition/definitions-si-base-units) divided by frequency in hertz. The diagram shows one instant with illustrative amplitude. For a wavelength longer than the ice the inset spans one wavelength. Above 24 cycles along the ice the inset uses a shorter labelled distance. Ratios use full precision before rounding.
+
+The examples use nominal frequencies from [CRTC 96-659](https://crtc.gc.ca/eng/archive/1996/db96-659.htm), [CRTC 2011-369](https://crtc.gc.ca/eng/archive/2011/2011-369.htm), [IS-GPS-200N §3.3.1.1](https://www.gps.gov/sites/default/files/2025-07/IS-GPS-200N.pdf#page=33) and [Cisco’s 2.4 GHz channel table](https://www.cisco.com/en/US/docs/solutions/Enterprise/Mobility/emob30dg/RFDesign.pdf#page=3). They illustrate spacing only. The loaded ISED edition determines band links and services. Neither calculation establishes reception, current transmissions or permission to transmit.
 
 ## Using both spectrum tools
 

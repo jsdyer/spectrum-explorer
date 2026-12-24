@@ -1,0 +1,52 @@
+#rink {
+  --gold:#ffc262;
+  --frost:#a0f1e2;
+  scroll-margin-top:4.2rem;
+  background:radial-gradient(ellipse at 22% 48%,#123e4e,transparent 72%),#062637;
+  color:#f3faf8;
+  border:1px solid #174355;
+  padding:clamp(.88rem,2vw,1.7rem);
+}
+#rink>summary {font:700 clamp(1.24rem,2.6vw,2rem)/1.15 var(--display);letter-spacing:-.025em}
+#rink summary::marker {color:var(--gold);font-size:.7em}
+#rink-choices {display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0}
+#rink-choices button {
+  background:#1b4656;border:1px solid #64909e;color:#fff;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:.08rem .58rem;font-weight:700;line-height:1.2;padding:.65rem .35rem;
+}
+#rink-choices button small {font:500 .81rem/1.4 var(--mono)}
+#rink-choices button:hover {border-color:var(--gold);background:#285d70}
+#rink-choices button[aria-pressed=true] {background:var(--gold);border-color:var(--gold);color:#042637}
+#rink-choices button[aria-pressed=true]::before {content:'';width:.45em;height:.8em;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.rink-grid {display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(1rem,3vw,3rem);align-items:center}
+.rink-ice {min-width:0}
+.rink-ice svg {display:block;width:100%;height:auto}
+.rink-ruler {display:flex;align-items:center;gap:.8rem;color:#cdf5f5;font:500 .86rem/1.25 var(--mono);margin:.3rem .25rem .62rem;text-align:center}
+.rink-ruler::before,.rink-ruler::after {content:'';height:.5rem;flex:1;background:linear-gradient(#81b3bc 0 0) center/100% 1px no-repeat}
+.rink-ruler::before {border-left:2px solid #81b3bc}
+.rink-ruler::after {border-right:2px solid #81b3bc}
+#rink-span {color:var(--gold);margin:.7rem .25rem .12rem}
+.rink-readout {min-width:0;line-height:1.4}
+#rink-frequency {font:600 .88rem/1.4 var(--mono);color:var(--frost)}
+#rink-result {display:block;font:700 clamp(2.6rem,5.4vw,4.5rem)/1.15 var(--display);letter-spacing:-.04em;color:var(--gold)}
+#rink-units {font:650 clamp(1rem,1.8vw,1.32rem)/1.25 var(--display)}
+#rink-story {margin:.72rem 0;color:#e1eeef}
+#rink-hint {font-size:.93rem;color:#dbeff1;margin:.5rem 0 0}
+.rink-length {display:flex;justify-content:space-between;flex-wrap:wrap;gap:.1rem .5rem;font-size:.96rem;border-top:1px solid #467080;padding-top:.65rem}
+.rink-length b {color:var(--gold);font-family:var(--mono)}
+.rink-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 1.4rem;margin-top:1rem}
+#rink-tune {color:#052434;background:var(--frost);border-color:transparent}
+#rink-tune:hover {background:#c1fff3}
+#rink a {color:var(--frost);font-weight:600}
+#rink-method {background:none;color:#c8dfe3;font-size:.9rem;margin:1rem 0 0;border:0;border-top:1px solid #416173;border-radius:0;padding:.86rem 0 0}
+#rink a:focus-visible,#rink button:focus-visible,#rink summary:focus-visible {outline-color:white}
+@media(max-width:760px) {
+  .rink-grid {grid-template-columns:minmax(0,1fr)}
+  #rink-choices {grid-template-columns:repeat(2,1fr);gap:.35rem}
+  #rink-choices button {padding:.45rem .25rem;gap:.1rem .3rem}
+  #rink-choices small {width:100%}
+  .rink-ice {max-width:28rem;margin:auto;width:100%}
+  .rink-actions {font-size:.92rem}
+  #rink-span {font-size:.76rem;gap:.3rem}
+}

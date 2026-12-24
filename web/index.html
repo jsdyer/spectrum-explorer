@@ -1,7 +1,7 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=receiver2"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Radio Spectrum Chart, Frequency Bands and Licence Records · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=rink1"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/spectrum-explorer/">
 <link rel="stylesheet" href="./receiver.css?v=twenty-metres"><link rel="stylesheet" href="./signal.css">
-<meta name="theme-color" content="#012331"></head><body data-no-coolcode-discovery data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to explorer</a><header class="mast">
+<link rel="stylesheet" href="./rink.css"><meta name="theme-color" content="#012331"></head><body data-no-coolcode-discovery data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to explorer</a><header class="mast">
   <div class="mast-inner">
     <nav class="pair" aria-label="Canadian spectrum tools"><a href="#lookup" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3m1-4v8M10 3v18m4-15v12m4-9v6m2-3h2"/></svg><span>Frequency</span></a><a href="https://coolcode.ca/spectrumatlas/" id="companion" referrerpolicy="no-referrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 5 7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></svg><span>Site map</span></a></nav>
     <h1 id="title">{{TITLE}}</h1>
@@ -9,6 +9,76 @@
     <nav class="quick" aria-label="Jump to"><a href="#spectrum">Band chart</a><a href="#sites">Map a band</a><a href="./amateur-call-signs/" class="club-path">Call signs &amp; Morse</a></nav>
   </div>
 </header><main id="main">
+<details id="rink" hidden>
+  <summary>How many radio waves fit on a hockey rink?</summary>
+  <div id="rink-choices" role="group" aria-label="Choose a familiar signal"></div>
+  <div class="rink-grid">
+    <div class="rink-ice" aria-hidden="true">
+      <div class="rink-ruler">60.96 m · end to end</div>
+      <svg viewBox="-8 -8 816 356" fill="none">
+        <defs>
+          <linearGradient id="rink-ice-fill" x2="0" y2="1">
+            <stop stop-color="#eefaff"/><stop offset=".5" stop-color="#b1dbea"/><stop offset="1" stop-color="#e6f5f9"/>
+          </linearGradient>
+          <pattern id="rink-grain" width="64" height="80" patternUnits="userSpaceOnUse">
+            <path d="M0 66L64 24 M0 73L64 31 M20 0L60 80 M0 0L64 56" stroke="white" opacity=".55"/>
+          </pattern>
+          <g id="rink-dot" stroke="#cb5260" stroke-width="3">
+            <circle r="60"/><circle r="4" fill="#cb5260"/>
+            <path d="M-9 -8H-25V-20M9 -8H25V-20M-9 8H-25V20M9 8H25V20 M-8 -60v-8M8 -60v-8M-8 60v8M8 60v8"/>
+          </g>
+          <g id="rink-end">
+            <path d="M44 23V317" stroke="#ce5261" stroke-width="4"/>
+            <path d="M300 0V340" stroke="#277aaf" stroke-width="8"/>
+            <use href="#rink-dot" x="124" y="82"/><use href="#rink-dot" x="124" y="258"/>
+            <circle cx="320" cy="82" r="5" fill="#ce5261"/><circle cx="320" cy="258" r="5" fill="#ce5261"/>
+          </g>
+        </defs>
+        <rect width="800" height="340" rx="112" fill="url(#rink-ice-fill)" stroke="#6db4c0" stroke-width="7"/>
+        <rect width="800" height="340" rx="112" fill="url(#rink-grain)"/>
+        <use href="#rink-end"/><use href="#rink-end" transform="translate(800 0) scale(-1 1)"/>
+        <path d="M400 0V340" stroke="#cc4257" stroke-width="10"/>
+        <path d="M400 0V340" stroke="white" stroke-width="3" stroke-dasharray="6"/>
+        <circle cx="400" cy="170" r="60" stroke="#277aaf" stroke-width="4"/>
+        <rect y="109" width="800" height="122" fill="#042637" opacity=".94"/>
+        <path d="M0 170H800" stroke="#afdbde" stroke-dasharray="7" opacity=".7" stroke-width="2"/>
+        <path id="rink-wave" transform="translate(0 170)" stroke="#ffc262" stroke-width="6"/>
+        <g id="rink-slice">
+          <rect id="rink-window" y="109" height="122" fill="#ffc262" opacity=".75"/>
+          <path id="rink-mark" stroke="#ffc262" stroke-width="5"/>
+        </g>
+      </svg>
+      <div id="rink-inset" hidden>
+        <div class="rink-ruler" id="rink-span"></div>
+        <svg viewBox="-8 -65 816 130" fill="none">
+          <g id="rink-mini"></g>
+          <path id="rink-detail" stroke="#ffc262" stroke-width="6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rink-readout" role="status" aria-atomic="true">
+      <p id="rink-fallback" hidden>This frequency has no usable wavelength here. Try 99.1 FM instead.</p>
+      <div id="rink-frequency"></div>
+      <strong id="rink-result"></strong>
+      <div id="rink-units"></div>
+      <p id="rink-story"></p>
+      <div class="rink-length">One wavelength <b id="rink-metres"></b></div>
+    </div>
+  </div>
+  <div class="rink-actions">
+    <button type="button" id="rink-tune"></button>
+    <a id="rink-band"></a>
+    <a id="rink-share">Link to this view</a>
+  </div>
+  <p id="rink-hint"></p>
+  <details id="rink-method">
+    <summary>Why the spacing changes · Math and sources</summary>
+    <p>Wavelength is the distance between two peaks. Double the frequency and the peaks are half as far apart. For the free-space wavelength in metres, divide the <a href="https://www.nist.gov/si-redefinition/definitions-si-base-units">speed of light</a> (299,792,458 metres per second) by the frequency in hertz. Divide the <a href="https://media.nhl.com/site/asset/public/ext/2025-26/2025-26Rules.pdf#page=12">NHL rink length</a> (200 feet) by the wavelength to get the count.</p>
+    <p id="rink-math"></p>
+    <p>The gold line shows a single frequency at one instant. Its height is illustrative. Real signals occupy a range of frequencies. These examples describe spacing, without predicting reception, showing nearby activity or granting permission to transmit. Canada’s allocation table lists services across a whole band. Innovation, Science and Economic Development Canada (ISED) also publishes separate <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/devices-and-equipment/radio-equipment-standards/radio-standards-specifications-rss/rss-247-digital-transmission-systems-dtss-frequency-hopping-systems-fhss-and-licence-exempt-local">device standards for the 2.4 GHz range</a>.</p>
+    <p id="rink-sources"></p>
+  </details>
+</details>
 <section id="lookup" aria-label="Frequency lookup">
 <div class="workspace">
 <div class="panel"><h2>Tune a frequency</h2><div class="controls">
@@ -39,7 +109,7 @@
 </div>
 <div class="twenty-formula">Free-space wavelength<span id="twenty-wavelength"></span></div>
 </section>
-<div class="reading"><p id="reading" aria-live="polite"></p><a id="share" hidden>Link to this frequency</a><button id="copy" type="button" hidden>Copy link</button><span id="copy-status" role="status"></span>
+<div class="reading"><p id="reading" aria-live="polite"></p><a href="#rink" id="rink-reverse" hidden>See on the rink</a><a id="share" hidden>Link to this frequency</a><button id="copy" type="button" hidden>Copy link</button><span id="copy-status" role="status"></span>
 <input id="copy-url" aria-label="Frequency link to copy" readonly hidden></div>
 </div>
 <div id="receiver" hidden>
