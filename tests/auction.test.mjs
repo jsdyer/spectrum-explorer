@@ -23,3 +23,14 @@ test('sum CSV base rows and count each assignment group once',()=>{
  assert.equal([...groups.values()].reduce((a,b)=>a+b),80533745);
  assert.equal(downloadRows(data,'RO').length,170);
 });
+
+import {verdict} from '../web/3500-mhz-auction/compare.mjs'
+test('national prices and new blocks can have opposite winners or ties', () => {
+  const a = {name:'Bell', price:2074088697, won:271}
+  const b = {name:'Vidéotron', price:829966483, won:294}
+  assert.equal(verdict(a,b,'price'), 'Bell paid $1.24 billion more')
+  assert.equal(verdict(b,a,'won'), 'Vidéotron won 23 more new blocks')
+  assert.equal(verdict(a,{...b, won:270},'won'), 'Bell won 1 more new block')
+  assert.equal(verdict(a,{...b, price:a.price},'price'), 'Both paid the same price')
+  assert.equal(verdict({won:0},{won:0},'won'), 'Neither won new blocks')
+})

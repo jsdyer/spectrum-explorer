@@ -55,8 +55,33 @@ def write_auction(stage):
         rows.append(f'<tr><th scope="row"><a href="?bidder={code}">{escape(b["name"])}</a></th>'
                     f'<td>{b["won"]}</td><td>{b["old"]}</td><td>${b["clock"]:,}</td>'
                     f'<td>${b["extra"]:,}</td><td><strong>${total(b):,}</strong></td></tr>')
+    # Use the published national totals for the no-script example as well as the picker.
+    bidders = data['bidders']
+    left, right = 'BEL', 'VID'
+    a, b = bidders[left], bidders[right]
+    if total(a) <= total(b) or a['won'] >= b['won']:
+        raise ValueError("Review the featured 3500 MHz auction comparison")
+    def choice(code, label):
+        options = ''.join(
+            f'<option value="{escape(k)}" data-price="{total(item)}" data-won="{item["won"]}"'
+            f'{" selected" if k == code else ""}>{escape(item["short"])}</option>'
+            for k, item in sorted(bidders.items(), key=lambda pair: pair[1]['short']))
+        return f'<label>{label}<select>{options}</select></label>'
+    def bar(company):
+        price = total(company)
+        return (f'<div class="bid-row"><div><b>{escape(company["short"])}</b>'
+                f'<strong>${price:,}</strong></div><div class="bid-track">'
+                f'<i style="width:{100 * price / total(a):.3f}%"></i></div></div>')
+    comparison = f'''<div class="bid-copy" aria-live="polite" aria-atomic="true">
+<h2 id="bid-answer">Bell paid ${(total(a)-total(b))/1e9:.2f} billion more</h2>
+<p id="bid-contrast">Vidéotron won {b["won"] - a["won"]} more new blocks.</p></div>
+<div class="bid-tabs" role="group" aria-label="Compare national results by" hidden>
+<button type="button" data-by="price" aria-pressed="true">Final price</button>
+<button type="button" data-by="won" aria-pressed="false">New blocks</button></div>
+<div class="bid-chart">{bar(a)}{bar(b)}</div>
+<div class="bid-choices" hidden>{choice(left, "First bidder")}{choice(right, "Second bidder")}</div>'''
     index = directory / "index.html"
-    index.write_text(index.read_text(encoding="utf-8").replace("<!-- national rows -->","".join(rows)),encoding="utf-8")
+    index.write_text(index.read_text(encoding="utf-8").replace("<!-- national rows -->","".join(rows)).replace("<!-- national example -->", comparison),encoding="utf-8")
 
 
 def build(root=ROOT):

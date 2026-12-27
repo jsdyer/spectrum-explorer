@@ -50,3 +50,6 @@
   .rink-actions {font-size:.92rem}
   #rink-span {font-size:.76rem;gap:.3rem}
 }
+
+.auction-link {margin:.7rem auto;max-width:72rem;padding:0 1rem;font-weight:bold}
+.auction-link a {text-underline-offset:.18em}

@@ -7,18 +7,21 @@
 <link rel="stylesheet" href="./auction.css"><script type="module" src="./auction.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 
-<link rel="stylesheet" href="../field.css"></head><body data-tool-id="spectrum-explorer" class="field auction-guide" data-no-coolcode-discovery>
+<link rel="stylesheet" href="../field.css"><link rel="stylesheet" href="./compare.css"><script type="module" src="./compare.mjs"></script></head><body data-tool-id="spectrum-explorer" class="field auction-guide" data-no-coolcode-discovery>
 <nav class="field-nav" aria-label="Spectrum tools">
   <a href="../">← Spectrum Explorer</a>
   <a href="https://coolcode.ca/spectrumatlas/">Spectrum Atlas <span aria-hidden="true">↗</span></a>
 </nav>
 <header class="field-hero">
   <p class="field-label">Canada · 2021 spectrum auction · CAD</p>
-  <h1>Who paid what for 3500 MHz?</h1>
-  <p>Canada’s 5G spectrum auction set a final price of <strong>$8,911,563,543</strong>. Compare local bids for blocks of spectrum and extra charges for specific frequencies.</p>
+  <h1>Canada’s 3500 MHz auction</h1>
 </header>
-<nav class="field-links" aria-label="Related pages and sections"><a href="#national">National prices</a> <a href="../annual-spectrum-fees/">Annual spectrum fees</a> <a href="#sources">Sources</a></nav>
 <main class="wrap">
+<section id="bid-compare" aria-label="National 5G spectrum auction results">
+<!-- national example -->
+<p class="bid-note">One new block covers 10 MHz in one service area. Areas differ in size and population. Final prices include frequency assignments.</p>
+</section>
+<nav class="field-links" aria-label="Related pages and sections"><a href="#explore">Map by area ↓</a> <a href="#national">All bidders</a> <a href="#sources">Sources</a></nav>
 <p id="loading" role="status">Loading the 172 service areas…</p>
 <noscript>The national results and source files are available below. Enable JavaScript to explore local prices.</noscript>
 <section id="explore" hidden aria-label="Auction map">
@@ -44,7 +47,7 @@
 <div id="blocks"></div></section>
 </section>
 <section class="card" id="national"><h2>What was each company’s final price across Canada?</h2>
-<p>The base charges totalled $8,831,029,798. Frequency assignments added $80,533,745. These are one-time auction prices. They exclude tower construction, network equipment and operating costs.</p>
+<p>Canada’s 5G spectrum auction set a final price of <strong>$8,911,563,543</strong>. The base charges totalled $8,831,029,798. Frequency assignments added $80,533,745. These are one-time auction prices. They exclude tower construction, network equipment and operating costs.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="National results, scroll for all columns">
 <table><thead><tr><th scope="col">Company in 2021</th><th scope="col">New blocks</th><th scope="col">Transitioned</th><th scope="col">Base</th><th scope="col">Assignment</th><th scope="col">Final price</th></tr></thead>
 <tbody><!-- national rows --></tbody></table></div></section>

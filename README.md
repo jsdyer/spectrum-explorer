@@ -5,6 +5,8 @@
 Look up a Canadian frequency band and compare published transmitter records by province and territory.
 
 <!-- coolcode:guide -->
+In the 2021 Canadian 3500 MHz auction, Bell paid $1.24 billion more than Vidéotron. Choose New blocks to see why the order switches. Vidéotron won 294 and Bell won 271. Try another pair or use the map to see where the companies bid.
+
 Count radio wavelengths along a hockey rink, from Toronto’s 590 AM and 99.1 FM to GPS and Wi-Fi. Compare 14.200 and 14.300 MHz on the 20 m band. The amateur-satellite allocation ends at 14.250 MHz while ISED’s operator requirements stay the same. Hear VE7SAR in Morse code one character at a time or follow 145.800 MHz to an ISS pass. Try 146.520 MHz for RAC calling guidance, AM or FM to map broadcast records, or 3,550 MHz with Nova Scotia to inspect sites around Halifax in Spectrum Atlas.
 <!-- /coolcode:guide -->
 
@@ -137,6 +139,9 @@ Refresh with `python3 scripts/television.py` or supply `--archive /path/to/baser
 
 
 ## What did carriers pay for 3500 MHz spectrum?
+
+The opening chart compares each bidder’s national final price (base plus assignment) and newly awarded 10 MHz blocks. A block counts once per service area. Existing holdings are excluded from the new-block count. Different territories and populations make blocks unequal in value. Exact dollars appear beside the bars. The initial Bell and Vidéotron comparison is rendered by scripts/build.py from the same validated results.json used for the map. To change the featured pair, review its totals, introductory copy, homepage link and test expectations, then rebuild and run the browser checks. The two dropdowns work locally and independently of the map filters.
+
 
 [Explore the 2021 auction by service area](https://coolcode.ca/spectrum-explorer/3500-mhz-auction/). This fixed historical edition is independent of monthly site imports. No new service, visitor data collection or scheduled job is required. The offline build validates the edition and generates a readable national table, including links that open the map for each bidder. Browser selections appear in shareable URLs. The map uses simplified ISED Tier 4 geometry for orientation. Some details are lost at small scales. A related IX Ledger link follows an example network associated with a carrier, without implying that the ASN itself held a licence.
 

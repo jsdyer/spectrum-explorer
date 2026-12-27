@@ -1,0 +1,31 @@
+.field.auction-guide .field-hero {padding:clamp(.8rem,2.3vw,1.5rem)}
+.field.auction-guide .field-hero h1 {font-size:clamp(1.48rem,3.6vw,2.65rem);margin:.22rem 0;max-width:90%}
+.field.auction-guide .field-hero .field-label {font-size:.79rem;max-width:100%;letter-spacing:.04em}
+#bid-compare {
+  margin:.75rem 0 0;padding:clamp(.85rem,2vw,1.5rem);
+  background:#fffdf7;border:1px solid var(--line);border-radius:1rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem;align-items:center;color:var(--ink)
+}
+#bid-compare > * {min-width:0}
+#bid-answer {font:700 clamp(1.45rem,2.65vw,2rem)/1.12 var(--display);letter-spacing:-.035em;margin:0}
+#bid-contrast {margin:.35rem 0 0;line-height:1.3;font-size:1.06rem;color:var(--ink)}
+.bid-tabs,.bid-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.bid-tabs button,.bid-choices select {min-width:0;width:100%;border:1px solid #557378;padding:.45rem;border-radius:.55rem;background:white;color:var(--ink);font:700 1rem/1.15 var(--sans);min-height:44px}
+.bid-tabs button[aria-pressed=true] {color:white;background:var(--ink)}
+.bid-tabs button:hover {box-shadow:inset 0 -4px #dc861e}
+.bid-choices label {display:grid;min-width:0;gap:.1rem;font-size:.85rem;color:var(--ink)}
+.bid-chart {grid-column:2;grid-row:1/3}
+.bid-row + .bid-row {margin-top:.9rem}
+.bid-row > div:first-child {display:flex;flex-wrap:wrap;gap:0 .4rem;justify-content:space-between;font-variant-numeric:tabular-nums}
+.bid-track {background:#e2eae8;height:.82rem;border-radius:.2rem;overflow:hidden;margin-top:.15rem}
+.bid-track i {display:block;height:100%;background:#007476}
+.bid-row + .bid-row i {background:#b95b10}
+#bid-compare .bid-note {margin:0;font-size:.92rem;color:#415965;line-height:1.35}
+@media(max-width:49rem) {
+  #bid-compare {grid-template-columns:minmax(0,1fr);gap:.85rem}
+  .bid-chart {grid-area:auto}
+  .field.auction-guide .field-nav {gap:0 .35rem;font-size:.89rem}
+  .field.auction-guide .field-hero {background-color:var(--ink);background-image:linear-gradient(90deg,#062735f7,#062735b0),url('../ridgeline.webp')}
+  .field.auction-guide .field-hero h1 {max-width:100%}
+  .bid-row + .bid-row {margin-top:.5rem}
+}

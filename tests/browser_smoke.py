@@ -566,6 +566,14 @@ def main():
                 page.get_by_role('link',name='What did carriers pay for 5G spectrum?').click()
                 page.wait_for_selector('#geo path')
                 assert page.locator('#geo path').count()==172
+                assert 'Bell paid $1.24 billion more' in page.inner_text('#bid-answer')
+                page.click('[data-by="won"]')
+                assert 'Vidéotron won 23 more new blocks' in page.inner_text('#bid-answer')
+                assert page.locator('.bid-chart strong').all_text_contents() == ['271 blocks','294 blocks']
+                page.locator('.bid-choices select').first.select_option('RO')
+                page.click('[data-by="price"]')
+                assert '$3,325,600,269' in page.inner_text('.bid-chart')
+                assert page.locator('.bid-choices select').last.locator('[value="RO"]').evaluate("option => option.disabled")
                 assert '$2,089,828,000' in page.inner_text('#reading')
                 page.select_option('#bidder','RO')
                 assert '$777,434,924' in page.inner_text('#reading')
