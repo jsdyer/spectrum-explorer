@@ -1,15 +1,15 @@
 {
-  "checked": "2026-12-23",
-  "total": 92440,
+  "checked": "2026-12-30",
+  "total": 92445,
   "rows": [
     {
       "area": "Alberta",
-      "individual": 8917,
+      "individual": 8918,
       "club": 296
     },
     {
       "area": "British Columbia",
-      "individual": 21969,
+      "individual": 21968,
       "club": 813
     },
     {
@@ -44,7 +44,7 @@
     },
     {
       "area": "Ontario",
-      "individual": 25540,
+      "individual": 25542,
       "club": 880
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "area": "Quebec",
-      "individual": 20117,
+      "individual": 20120,
       "club": 501
     },
     {
